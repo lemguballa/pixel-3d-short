@@ -1,0 +1,139 @@
+{
+ "root": "D:/remotion-shorts/assets/kenney/tiny-dungeon/Tiles",
+ "items": [
+  {
+   "name": "banner",
+   "src": "tile_0029.png",
+   "mode": "slab",
+   "depth": 2
+  },
+  {
+   "name": "cabinet",
+   "src": "tile_0075.png",
+   "mode": "slab",
+   "depth": 6
+  },
+  {
+   "name": "bookshelf",
+   "src": "tile_0063.png",
+   "mode": "slab",
+   "depth": 6
+  },
+  {
+   "name": "anvil",
+   "src": "tile_0074.png",
+   "mode": "inflate",
+   "size": 0.6
+  },
+  {
+   "name": "tombstone",
+   "src": "tile_0065.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "table",
+   "src": "tile_0072.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "stool",
+   "src": "tile_0073.png",
+   "mode": "inflate",
+   "size": 0.45
+  },
+  {
+   "name": "barrel",
+   "src": "tile_0082.png",
+   "mode": "lathe",
+   "size": 0.9
+  },
+  {
+   "name": "chest",
+   "src": "tile_0089.png",
+   "mode": "inflate",
+   "size": 0.7
+  },
+  {
+   "name": "chest_open",
+   "src": "tile_0091.png",
+   "mode": "inflate",
+   "size": 0.7
+  },
+  {
+   "name": "mimic",
+   "src": "tile_0092.png",
+   "mode": "inflate",
+   "size": 0.7
+  },
+  {
+   "name": "jail_bars",
+   "src": "tile_0076.png",
+   "mode": "slab",
+   "depth": 1
+  },
+  {
+   "name": "shield",
+   "src": "tile_0102.png",
+   "mode": "slab",
+   "depth": 2,
+   "size": 0.6
+  },
+  {
+   "name": "sword",
+   "src": "tile_0104.png",
+   "mode": "slab",
+   "depth": 1,
+   "size": 0.95
+  },
+  {
+   "name": "axe",
+   "src": "tile_0118.png",
+   "mode": "slab",
+   "depth": 1,
+   "size": 0.8
+  },
+  {
+   "name": "hammer",
+   "src": "tile_0117.png",
+   "mode": "slab",
+   "depth": 1,
+   "size": 0.7
+  },
+  {
+   "name": "potion_red",
+   "src": "tile_0115.png",
+   "mode": "lathe",
+   "size": 0.3
+  },
+  {
+   "name": "potion_green",
+   "src": "tile_0114.png",
+   "mode": "lathe",
+   "size": 0.3
+  },
+  {
+   "name": "potion_blue",
+   "src": "tile_0116.png",
+   "mode": "lathe",
+   "size": 0.3
+  },
+  {
+   "name": "bottle",
+   "src": "tile_0113.png",
+   "mode": "lathe",
+   "size": 0.3
+  },
+  {
+   "name": "lever",
+   "src": "tile_0064.png",
+   "mode": "slab",
+   "depth": 2,
+   "size": 0.5
+  },
+  {
+   "name": "rug",
+   "src": "tile_0066.png",
+   "mode": "floor"
+  }
+ ]
+}

@@ -1,0 +1,253 @@
+{
+ "root": "D:/remotion-shorts/assets/kenney/roguelike-indoors/Tilesheets",
+ "items": [
+  {
+   "name": "chair_front",
+   "src": "roguelikeIndoor_transparent.png",
+   "mode": "inflate",
+   "crop": [
+    17,
+    34,
+    16,
+    16
+   ],
+   "pitch": 17,
+   "size": 0.9
+  },
+  {
+   "name": "chair_side",
+   "src": "roguelikeIndoor_transparent.png",
+   "mode": "inflate",
+   "crop": [
+    34,
+    34,
+    16,
+    16
+   ],
+   "pitch": 17,
+   "size": 0.9
+  },
+  {
+   "name": "chair_white",
+   "src": "roguelikeIndoor_transparent.png",
+   "mode": "inflate",
+   "crop": [
+    17,
+    136,
+    16,
+    16
+   ],
+   "pitch": 17,
+   "size": 0.9
+  },
+  {
+   "name": "plant_pot",
+   "src": "roguelikeIndoor_transparent.png",
+   "mode": "inflate",
+   "crop": [
+    272,
+    0,
+    16,
+    16
+   ],
+   "pitch": 17,
+   "size": 0.9
+  },
+  {
+   "name": "plant_pot_small",
+   "src": "roguelikeIndoor_transparent.png",
+   "mode": "inflate",
+   "crop": [
+    289,
+    0,
+    16,
+    16
+   ],
+   "pitch": 17,
+   "size": 0.5
+  },
+  {
+   "name": "candelabra",
+   "src": "roguelikeIndoor_transparent.png",
+   "mode": "slab",
+   "crop": [
+    323,
+    0,
+    16,
+    16
+   ],
+   "depth": 2,
+   "pitch": 17,
+   "size": 0.6
+  },
+  {
+   "name": "candle",
+   "src": "roguelikeIndoor_transparent.png",
+   "mode": "lathe",
+   "crop": [
+    340,
+    102,
+    16,
+    16
+   ],
+   "pitch": 17,
+   "size": 0.3
+  },
+  {
+   "name": "sconce",
+   "src": "roguelikeIndoor_transparent.png",
+   "mode": "slab",
+   "crop": [
+    340,
+    119,
+    16,
+    16
+   ],
+   "depth": 2,
+   "pitch": 17,
+   "size": 0.5
+  },
+  {
+   "name": "ladder",
+   "src": "roguelikeIndoor_transparent.png",
+   "mode": "slab",
+   "crop": [
+    357,
+    153,
+    16,
+    16
+   ],
+   "depth": 1,
+   "pitch": 17
+  },
+  {
+   "name": "shield",
+   "src": "roguelikeIndoor_transparent.png",
+   "mode": "slab",
+   "crop": [
+    374,
+    153,
+    16,
+    16
+   ],
+   "depth": 2,
+   "pitch": 17,
+   "size": 0.6
+  },
+  {
+   "name": "mirror",
+   "src": "roguelikeIndoor_transparent.png",
+   "mode": "slab",
+   "crop": [
+    374,
+    238,
+    16,
+    33
+   ],
+   "depth": 2,
+   "pitch": 17
+  },
+  {
+   "name": "stove",
+   "src": "roguelikeIndoor_transparent.png",
+   "mode": "inflate",
+   "crop": [
+    238,
+    238,
+    16,
+    16
+   ],
+   "pitch": 17
+  },
+  {
+   "name": "painting_green",
+   "src": "roguelikeIndoor_transparent.png",
+   "mode": "slab",
+   "crop": [
+    323,
+    255,
+    16,
+    16
+   ],
+   "depth": 1,
+   "pitch": 17
+  },
+  {
+   "name": "painting_orange",
+   "src": "roguelikeIndoor_transparent.png",
+   "mode": "slab",
+   "crop": [
+    340,
+    255,
+    16,
+    16
+   ],
+   "depth": 1,
+   "pitch": 17
+  },
+  {
+   "name": "stool",
+   "src": "roguelikeIndoor_transparent.png",
+   "mode": "inflate",
+   "crop": [
+    272,
+    51,
+    16,
+    16
+   ],
+   "pitch": 17,
+   "size": 0.45
+  },
+  {
+   "name": "pot",
+   "src": "roguelikeIndoor_transparent.png",
+   "mode": "inflate",
+   "crop": [
+    289,
+    51,
+    16,
+    16
+   ],
+   "pitch": 17,
+   "size": 0.4
+  },
+  {
+   "name": "piano",
+   "src": "roguelikeIndoor_transparent.png",
+   "mode": "inflate",
+   "crop": [
+    391,
+    153,
+    33,
+    16
+   ],
+   "pitch": 17
+  },
+  {
+   "name": "wardrobe",
+   "src": "roguelikeIndoor_transparent.png",
+   "mode": "slab",
+   "crop": [
+    408,
+    204,
+    16,
+    33
+   ],
+   "depth": 8,
+   "pitch": 17
+  },
+  {
+   "name": "lamp",
+   "src": "roguelikeIndoor_transparent.png",
+   "mode": "lathe",
+   "crop": [
+    357,
+    68,
+    16,
+    16
+   ],
+   "pitch": 17,
+   "size": 0.5
+  }
+ ]
+}

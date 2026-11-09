@@ -1,0 +1,10 @@
+{
+ "ref": "D:/remotion-shorts/projects/salty-short/voice/ref.wav",
+ "tempo": 1.2,
+ "lines": [
+  {"text": "Why is the ocean salty?", "exag": 0.65, "cfg": 0.4, "gap": 0.35, "tempo": 1.15},
+  {"text": "Rain wears tiny bits of salt off rocks,", "exag": 0.5, "cfg": 0.4, "gap": 0.12, "tempo": 1.22},
+  {"text": "rivers carry it to the sea,", "exag": 0.5, "cfg": 0.4, "gap": 0.2, "tempo": 1.22},
+  {"text": "and when the sun takes the water back, the salt stays.", "exag": 0.5, "cfg": 0.35, "gap": 0.6, "tempo": 1.18}
+ ]
+}

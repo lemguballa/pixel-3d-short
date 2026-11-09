@@ -1,0 +1,10 @@
+{
+  "root": "D:/remotion-shorts/assets/kenney/tiny-town/Tiles",
+  "items": [
+    { "name": "barrel",   "src": "tile_0000.png", "mode": "lathe" },
+    { "name": "tree",     "src": "tile_0000.png", "mode": "inflate", "scale": 2 },
+    { "name": "fence",    "src": "tile_0000.png", "mode": "slab", "depth": 2 },
+    { "name": "lamp",     "src": "tile_0000.png", "mode": "lathe", "emissive": ["#ffcc00"] },
+    { "name": "road",     "src": "tile_0000.png", "mode": "floor", "relief": 1 }
+  ]
+}

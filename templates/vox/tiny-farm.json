@@ -1,0 +1,238 @@
+{
+ "root": "D:/remotion-shorts/assets/kenney/tiny-farm/Tiles",
+ "items": [
+  {
+   "name": "pine",
+   "src": "tile_0015.png",
+   "mode": "inflate",
+   "scale": 2
+  },
+  {
+   "name": "pine_tall",
+   "src": "tile_0027.png",
+   "mode": "inflate",
+   "scale": 2
+  },
+  {
+   "name": "bush",
+   "src": "tile_0039.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "pine_small",
+   "src": "tile_0003.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "dead_tree",
+   "src": "tile_0014.png",
+   "mode": "inflate",
+   "scale": 2
+  },
+  {
+   "name": "berry_bush",
+   "src": "tile_0078.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "sunflower",
+   "src": "tile_0083.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "carrot_plant",
+   "src": "tile_0006.png",
+   "mode": "inflate",
+   "size": 0.4
+  },
+  {
+   "name": "turnip_plant",
+   "src": "tile_0018.png",
+   "mode": "inflate",
+   "size": 0.4
+  },
+  {
+   "name": "corn_plant",
+   "src": "tile_0030.png",
+   "mode": "inflate",
+   "scale": 2
+  },
+  {
+   "name": "tomato_plant",
+   "src": "tile_0042.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "wheat",
+   "src": "tile_0066.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "sprouts",
+   "src": "tile_0065.png",
+   "mode": "inflate",
+   "size": 0.3
+  },
+  {
+   "name": "cabbage",
+   "src": "tile_0056.png",
+   "mode": "inflate",
+   "size": 0.3
+  },
+  {
+   "name": "carrot",
+   "src": "tile_0008.png",
+   "mode": "inflate",
+   "size": 0.3
+  },
+  {
+   "name": "turnip",
+   "src": "tile_0020.png",
+   "mode": "inflate",
+   "size": 0.25
+  },
+  {
+   "name": "corn",
+   "src": "tile_0032.png",
+   "mode": "inflate",
+   "size": 0.34
+  },
+  {
+   "name": "tomato",
+   "src": "tile_0044.png",
+   "mode": "inflate",
+   "size": 0.2
+  },
+  {
+   "name": "sack",
+   "src": "tile_0009.png",
+   "mode": "inflate",
+   "size": 0.7
+  },
+  {
+   "name": "seed_bag",
+   "src": "tile_0010.png",
+   "mode": "inflate",
+   "size": 0.4
+  },
+  {
+   "name": "crate_carrots",
+   "src": "tile_0011.png",
+   "mode": "inflate",
+   "size": 0.6
+  },
+  {
+   "name": "crate_cabbage",
+   "src": "tile_0059.png",
+   "mode": "inflate",
+   "size": 0.6
+  },
+  {
+   "name": "crate_wheat",
+   "src": "tile_0071.png",
+   "mode": "inflate",
+   "size": 0.6
+  },
+  {
+   "name": "crate",
+   "src": "tile_0076.png",
+   "mode": "inflate",
+   "size": 0.6
+  },
+  {
+   "name": "bucket",
+   "src": "tile_0073.png",
+   "mode": "lathe",
+   "size": 0.4
+  },
+  {
+   "name": "basket",
+   "src": "tile_0075.png",
+   "mode": "inflate",
+   "size": 0.45
+  },
+  {
+   "name": "barrel",
+   "src": "tile_0085.png",
+   "mode": "lathe",
+   "size": 0.9
+  },
+  {
+   "name": "milk_can",
+   "src": "tile_0123.png",
+   "mode": "lathe",
+   "size": 0.6
+  },
+  {
+   "name": "watering_can",
+   "src": "tile_0084.png",
+   "mode": "inflate",
+   "size": 0.4
+  },
+  {
+   "name": "shovel",
+   "src": "tile_0086.png",
+   "mode": "slab",
+   "depth": 1,
+   "size": 1.1
+  },
+  {
+   "name": "axe",
+   "src": "tile_0087.png",
+   "mode": "slab",
+   "depth": 1,
+   "size": 0.8
+  },
+  {
+   "name": "scythe",
+   "src": "tile_0088.png",
+   "mode": "slab",
+   "depth": 1,
+   "size": 1.2
+  },
+  {
+   "name": "hay_bale",
+   "src": "tile_0096.png",
+   "mode": "inflate",
+   "size": 1.0
+  },
+  {
+   "name": "hay_bale_tied",
+   "src": "tile_0097.png",
+   "mode": "inflate",
+   "size": 1.0
+  },
+  {
+   "name": "rock",
+   "src": "tile_0089.png",
+   "mode": "inflate",
+   "size": 0.5
+  },
+  {
+   "name": "trough",
+   "src": [
+    "tile_0110.png",
+    "tile_0111.png"
+   ],
+   "mode": "inflate"
+  },
+  {
+   "name": "bench",
+   "src": [
+    "tile_0098.png",
+    "tile_0099.png"
+   ],
+   "mode": "inflate"
+  },
+  {
+   "name": "fence_red",
+   "src": [
+    "tile_0090.png",
+    "tile_0091.png",
+    "tile_0092.png"
+   ],
+   "mode": "slab",
+   "depth": 2
+  }
+ ]
+}

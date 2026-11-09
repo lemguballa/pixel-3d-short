@@ -1,0 +1,157 @@
+{
+ "root": "D:/remotion-shorts/assets/kenney/mini-dungeon/Models/OBJ format",
+ "_note": "3D pack: characters skipped (our people are pixel sprites)",
+ "items": [
+  {
+   "name": "banner",
+   "src": "banner.obj",
+   "mode": "mesh"
+  },
+  {
+   "name": "barrel",
+   "src": "barrel.obj",
+   "mode": "mesh",
+   "size": 0.9
+  },
+  {
+   "name": "chair",
+   "src": "chair.obj",
+   "mode": "mesh",
+   "size": 0.9
+  },
+  {
+   "name": "chest",
+   "src": "chest.obj",
+   "mode": "mesh",
+   "size": 0.7
+  },
+  {
+   "name": "coin",
+   "src": "coin.obj",
+   "mode": "mesh",
+   "size": 0.12
+  },
+  {
+   "name": "column",
+   "src": "column.obj",
+   "mode": "mesh"
+  },
+  {
+   "name": "dirt",
+   "src": "dirt.obj",
+   "mode": "mesh"
+  },
+  {
+   "name": "floor_detail",
+   "src": "floor-detail.obj",
+   "mode": "mesh"
+  },
+  {
+   "name": "floor",
+   "src": "floor.obj",
+   "mode": "mesh"
+  },
+  {
+   "name": "gate",
+   "src": "gate.obj",
+   "mode": "mesh"
+  },
+  {
+   "name": "key",
+   "src": "key.obj",
+   "mode": "mesh",
+   "size": 0.25
+  },
+  {
+   "name": "pot",
+   "src": "pot.obj",
+   "mode": "mesh",
+   "size": 0.5
+  },
+  {
+   "name": "potion",
+   "src": "potion.obj",
+   "mode": "mesh",
+   "size": 0.3
+  },
+  {
+   "name": "rocks",
+   "src": "rocks.obj",
+   "mode": "mesh"
+  },
+  {
+   "name": "shield_rectangle",
+   "src": "shield-rectangle.obj",
+   "mode": "mesh",
+   "size": 0.7
+  },
+  {
+   "name": "shield_round",
+   "src": "shield-round.obj",
+   "mode": "mesh",
+   "size": 0.6
+  },
+  {
+   "name": "stairs",
+   "src": "stairs.obj",
+   "mode": "mesh"
+  },
+  {
+   "name": "stones",
+   "src": "stones.obj",
+   "mode": "mesh"
+  },
+  {
+   "name": "table",
+   "src": "table.obj",
+   "mode": "mesh"
+  },
+  {
+   "name": "trap",
+   "src": "trap.obj",
+   "mode": "mesh"
+  },
+  {
+   "name": "wall_half",
+   "src": "wall-half.obj",
+   "mode": "mesh"
+  },
+  {
+   "name": "wall_narrow",
+   "src": "wall-narrow.obj",
+   "mode": "mesh"
+  },
+  {
+   "name": "wall_opening",
+   "src": "wall-opening.obj",
+   "mode": "mesh"
+  },
+  {
+   "name": "wall",
+   "src": "wall.obj",
+   "mode": "mesh"
+  },
+  {
+   "name": "weapon_spear",
+   "src": "weapon-spear.obj",
+   "mode": "mesh",
+   "size": 1.8
+  },
+  {
+   "name": "weapon_sword",
+   "src": "weapon-sword.obj",
+   "mode": "mesh",
+   "size": 0.95
+  },
+  {
+   "name": "wood_structure",
+   "src": "wood-structure.obj",
+   "mode": "mesh"
+  },
+  {
+   "name": "wood_support",
+   "src": "wood-support.obj",
+   "mode": "mesh"
+  }
+ ]
+}

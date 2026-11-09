@@ -1,0 +1,110 @@
+{
+ "root": "D:/remotion-shorts/assets/kenney/tiny-town/Tiles",
+ "items": [
+  {
+   "name": "pine",
+   "src": "tile_0028.png",
+   "mode": "inflate",
+   "scale": 2
+  },
+  {
+   "name": "pine_autumn",
+   "src": "tile_0027.png",
+   "mode": "inflate",
+   "scale": 2
+  },
+  {
+   "name": "oak",
+   "src": "tile_0016.png",
+   "mode": "inflate",
+   "scale": 2
+  },
+  {
+   "name": "oak_autumn",
+   "src": "tile_0015.png",
+   "mode": "inflate",
+   "scale": 2
+  },
+  {
+   "name": "bush",
+   "src": "tile_0005.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "mushrooms",
+   "src": "tile_0029.png",
+   "mode": "inflate",
+   "size": 0.3
+  },
+  {
+   "name": "fence",
+   "src": "tile_0045.png",
+   "mode": "slab",
+   "depth": 2
+  },
+  {
+   "name": "fence_post",
+   "src": "tile_0047.png",
+   "mode": "lathe"
+  },
+  {
+   "name": "signboard",
+   "src": "tile_0083.png",
+   "mode": "slab",
+   "depth": 2
+  },
+  {
+   "name": "target",
+   "src": "tile_0095.png",
+   "mode": "slab",
+   "depth": 2
+  },
+  {
+   "name": "beehive",
+   "src": "tile_0094.png",
+   "mode": "lathe",
+   "size": 0.6
+  },
+  {
+   "name": "well",
+   "src": "tile_0104.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "log",
+   "src": "tile_0106.png",
+   "mode": "inflate",
+   "size": 0.9
+  },
+  {
+   "name": "bucket",
+   "src": "tile_0107.png",
+   "mode": "lathe",
+   "size": 0.4
+  },
+  {
+   "name": "barrel",
+   "src": "tile_0130.png",
+   "mode": "lathe",
+   "size": 0.9
+  },
+  {
+   "name": "water_barrel",
+   "src": "tile_0131.png",
+   "mode": "lathe",
+   "size": 0.9
+  },
+  {
+   "name": "grass_floor",
+   "src": "tile_0001.png",
+   "mode": "floor",
+   "relief": 1
+  },
+  {
+   "name": "stones_floor",
+   "src": "tile_0043.png",
+   "mode": "floor",
+   "relief": 1
+  }
+ ]
+}

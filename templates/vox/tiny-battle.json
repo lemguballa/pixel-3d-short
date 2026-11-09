@@ -1,0 +1,107 @@
+{
+ "root": "D:/remotion-shorts/assets/kenney/tiny-battle/Tiles",
+ "items": [
+  {
+   "name": "tank_grey",
+   "src": "tile_0098.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "jeep_grey",
+   "src": "tile_0096.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "truck_grey",
+   "src": "tile_0097.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "plane_grey",
+   "src": "tile_0100.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "heli_grey",
+   "src": "tile_0101.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "boat_grey",
+   "src": "tile_0104.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "tank_green",
+   "src": "tile_0115.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "jeep_green",
+   "src": "tile_0113.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "tank_blue",
+   "src": "tile_0133.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "tank_red",
+   "src": "tile_0151.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "tank_orange",
+   "src": "tile_0169.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "pine",
+   "src": "tile_0094.png",
+   "mode": "inflate",
+   "scale": 2
+  },
+  {
+   "name": "pines",
+   "src": "tile_0112.png",
+   "mode": "inflate",
+   "scale": 2
+  },
+  {
+   "name": "flag_grey",
+   "src": "tile_0016.png",
+   "mode": "slab",
+   "depth": 1
+  },
+  {
+   "name": "flag_green",
+   "src": "tile_0034.png",
+   "mode": "slab",
+   "depth": 1
+  },
+  {
+   "name": "flag_blue",
+   "src": "tile_0052.png",
+   "mode": "slab",
+   "depth": 1
+  },
+  {
+   "name": "flag_red",
+   "src": "tile_0070.png",
+   "mode": "slab",
+   "depth": 1
+  },
+  {
+   "name": "flag_orange",
+   "src": "tile_0088.png",
+   "mode": "slab",
+   "depth": 1
+  },
+  {
+   "name": "rock_hill",
+   "src": "tile_0005.png",
+   "mode": "inflate"
+  }
+ ]
+}

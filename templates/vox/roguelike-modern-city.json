@@ -1,0 +1,318 @@
+{
+ "root": "D:/remotion-shorts/assets/kenney/roguelike-modern-city/Tiles",
+ "items": [
+  {
+   "name": "statue",
+   "src": "tile_0109.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "gargoyle",
+   "src": "tile_0110.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "bin_orange",
+   "src": "tile_0143.png",
+   "mode": "lathe",
+   "size": 0.9
+  },
+  {
+   "name": "bin_grey",
+   "src": "tile_0144.png",
+   "mode": "lathe",
+   "size": 0.9
+  },
+  {
+   "name": "bin_rust",
+   "src": "tile_0145.png",
+   "mode": "lathe",
+   "size": 0.9
+  },
+  {
+   "name": "barrier",
+   "src": [
+    "tile_0209.png",
+    "tile_0210.png"
+   ],
+   "mode": "slab",
+   "depth": 3
+  },
+  {
+   "name": "barrier_lights",
+   "src": [
+    "tile_0246.png",
+    "tile_0247.png"
+   ],
+   "mode": "slab",
+   "depth": 3
+  },
+  {
+   "name": "sofa",
+   "src": "tile_0285.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "bollard",
+   "src": "tile_0286.png",
+   "mode": "lathe",
+   "size": 0.9
+  },
+  {
+   "name": "vending_orange",
+   "src": "tile_0287.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "vending_green",
+   "src": "tile_0288.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "arcade",
+   "src": "tile_0320.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "atm",
+   "src": "tile_0322.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "bottle_orange",
+   "src": "tile_0324.png",
+   "mode": "lathe",
+   "size": 0.3
+  },
+  {
+   "name": "bottle_green",
+   "src": "tile_0325.png",
+   "mode": "lathe",
+   "size": 0.3
+  },
+  {
+   "name": "awning_green",
+   "src": [
+    "tile_0356.png",
+    "tile_0357.png",
+    "tile_0358.png",
+    "tile_0359.png"
+   ],
+   "mode": "slab",
+   "depth": 4
+  },
+  {
+   "name": "awning_orange",
+   "src": [
+    "tile_0360.png",
+    "tile_0361.png",
+    "tile_0362.png",
+    "tile_0363.png"
+   ],
+   "mode": "slab",
+   "depth": 4
+  },
+  {
+   "name": "lamp_shade",
+   "src": "tile_0368.png",
+   "mode": "lathe",
+   "size": 0.4
+  },
+  {
+   "name": "cypress_lime",
+   "src": "tile_0401.png",
+   "mode": "inflate",
+   "scale": 2
+  },
+  {
+   "name": "cypress_orange",
+   "src": "tile_0402.png",
+   "mode": "inflate",
+   "scale": 2
+  },
+  {
+   "name": "cypress_green",
+   "src": "tile_0403.png",
+   "mode": "inflate",
+   "scale": 2
+  },
+  {
+   "name": "tree_lime",
+   "src": "tile_0438.png",
+   "mode": "inflate",
+   "scale": 2
+  },
+  {
+   "name": "tree_orange",
+   "src": "tile_0439.png",
+   "mode": "inflate",
+   "scale": 2
+  },
+  {
+   "name": "tree_green",
+   "src": "tile_0440.png",
+   "mode": "inflate",
+   "scale": 2
+  },
+  {
+   "name": "planter_tree",
+   "src": "tile_0477.png",
+   "mode": "inflate",
+   "scale": 2
+  },
+  {
+   "name": "bush_lime",
+   "src": "tile_0512.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "bush_orange",
+   "src": "tile_0513.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "bush_green",
+   "src": "tile_0514.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "trash_bags",
+   "src": "tile_0493.png",
+   "mode": "inflate",
+   "size": 0.7
+  },
+  {
+   "name": "tire",
+   "src": "tile_0495.png",
+   "mode": "inflate",
+   "size": 0.7
+  },
+  {
+   "name": "trash_can",
+   "src": "tile_0496.png",
+   "mode": "lathe",
+   "size": 0.9
+  },
+  {
+   "name": "barrel_wood",
+   "src": "tile_0497.png",
+   "mode": "lathe",
+   "size": 0.9
+  },
+  {
+   "name": "street_lamp",
+   "src": "tile_0500.png",
+   "mode": "slab",
+   "depth": 2
+  },
+  {
+   "name": "traffic_light",
+   "src": "tile_0520.png",
+   "mode": "slab",
+   "depth": 3
+  },
+  {
+   "name": "tires",
+   "src": "tile_0532.png",
+   "mode": "inflate",
+   "size": 0.8
+  },
+  {
+   "name": "hydrant",
+   "src": "tile_0533.png",
+   "mode": "lathe",
+   "size": 0.8
+  },
+  {
+   "name": "chair",
+   "src": "tile_0535.png",
+   "mode": "inflate",
+   "size": 0.9
+  },
+  {
+   "name": "parasol_green",
+   "src": "tile_0552.png",
+   "mode": "lathe"
+  },
+  {
+   "name": "parasol_orange",
+   "src": "tile_0553.png",
+   "mode": "lathe"
+  },
+  {
+   "name": "cardboard_box",
+   "src": "tile_0568.png",
+   "mode": "inflate",
+   "size": 0.5
+  },
+  {
+   "name": "crate",
+   "src": "tile_0605.png",
+   "mode": "inflate",
+   "size": 0.6
+  },
+  {
+   "name": "crate_big",
+   "src": "tile_0606.png",
+   "mode": "inflate",
+   "size": 0.8
+  },
+  {
+   "name": "mailbox",
+   "src": "tile_0604.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "boxes",
+   "src": "tile_0642.png",
+   "mode": "inflate",
+   "size": 0.8
+  },
+  {
+   "name": "cash_register",
+   "src": "tile_0641.png",
+   "mode": "inflate",
+   "size": 0.4
+  },
+  {
+   "name": "produce_stand",
+   "src": "tile_0676.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "produce_stand_green",
+   "src": "tile_0677.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "cone",
+   "src": "tile_0680.png",
+   "mode": "lathe",
+   "size": 0.7
+  },
+  {
+   "name": "car_green",
+   "src": [
+    "tile_0734.png",
+    "tile_0735.png"
+   ],
+   "mode": "inflate"
+  },
+  {
+   "name": "car_green_front",
+   "src": [
+    "tile_0736.png",
+    "tile_0737.png"
+   ],
+   "mode": "inflate"
+  },
+  {
+   "name": "car_grey",
+   "src": [
+    "tile_0845.png",
+    "tile_0846.png"
+   ],
+   "mode": "inflate"
+  }
+ ]
+}

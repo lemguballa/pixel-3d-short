@@ -1,0 +1,48 @@
+{
+ "root": "D:/remotion-shorts/assets/kenney/",
+ "items": [
+  {
+   "name": "carrot",
+   "src": "tiny-farm/Tiles/tile_0008.png",
+   "mode": "inflate",
+   "fit": 3
+  },
+  {
+   "name": "tomato",
+   "src": "tiny-farm/Tiles/tile_0044.png",
+   "mode": "inflate",
+   "fit": 2
+  },
+  {
+   "name": "cabbage",
+   "src": "tiny-farm/Tiles/tile_0056.png",
+   "mode": "inflate",
+   "fit": 3
+  },
+  {
+   "name": "corn",
+   "src": "tiny-farm/Tiles/tile_0032.png",
+   "mode": "inflate",
+   "fit": 4
+  },
+  {
+   "name": "potion_red",
+   "src": "tiny-dungeon/Tiles/tile_0115.png",
+   "mode": "lathe",
+   "fit": 3
+  },
+  {
+   "name": "potion_blue",
+   "src": "tiny-dungeon/Tiles/tile_0116.png",
+   "mode": "lathe",
+   "fit": 3
+  },
+  {
+   "name": "sword",
+   "src": "tiny-dungeon/Tiles/tile_0104.png",
+   "mode": "slab",
+   "fit": 11,
+   "depth": 1
+  }
+ ]
+}

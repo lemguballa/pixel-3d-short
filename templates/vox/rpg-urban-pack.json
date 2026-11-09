@@ -1,0 +1,239 @@
+{
+ "root": "D:/remotion-shorts/assets/kenney/rpg-urban-pack/Tiles",
+ "map": {
+  "#21837c": "green",
+  "#38cbab": "green",
+  "#42dfab": "green",
+  "#30b6af": "green"
+ },
+ "items": [
+  {
+   "name": "street_lamp",
+   "src": "tile_0164.png",
+   "mode": "slab",
+   "depth": 2
+  },
+  {
+   "name": "street_lamp_double",
+   "src": "tile_0165.png",
+   "mode": "slab",
+   "depth": 2
+  },
+  {
+   "name": "bus_stop",
+   "src": "tile_0166.png",
+   "mode": "slab",
+   "depth": 2
+  },
+  {
+   "name": "signpost",
+   "src": "tile_0167.png",
+   "mode": "slab",
+   "depth": 2
+  },
+  {
+   "name": "sign_blue",
+   "src": "tile_0168.png",
+   "mode": "slab",
+   "depth": 2
+  },
+  {
+   "name": "lamp_green",
+   "src": "tile_0169.png",
+   "mode": "slab",
+   "depth": 2
+  },
+  {
+   "name": "parking_meter",
+   "src": "tile_0190.png",
+   "mode": "lathe",
+   "size": 1.3
+  },
+  {
+   "name": "roadblock",
+   "src": "tile_0221.png",
+   "mode": "slab",
+   "depth": 3
+  },
+  {
+   "name": "barrier",
+   "src": "tile_0222.png",
+   "mode": "slab",
+   "depth": 3
+  },
+  {
+   "name": "barrier_yellow",
+   "src": [
+    "tile_0248.png",
+    "tile_0249.png"
+   ],
+   "mode": "slab",
+   "depth": 3
+  },
+  {
+   "name": "board_sign",
+   "src": "tile_0250.png",
+   "mode": "slab",
+   "depth": 2
+  },
+  {
+   "name": "bush_tall",
+   "src": "tile_0232.png",
+   "mode": "inflate",
+   "scale": 2
+  },
+  {
+   "name": "bush",
+   "src": "tile_0238.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "pine",
+   "src": "tile_0265.png",
+   "mode": "inflate",
+   "scale": 2
+  },
+  {
+   "name": "tree",
+   "src": "tile_0259.png",
+   "mode": "inflate",
+   "scale": 2
+  },
+  {
+   "name": "tree_small",
+   "src": "tile_0291.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "tree_round",
+   "src": "tile_0292.png",
+   "mode": "inflate",
+   "scale": 2
+  },
+  {
+   "name": "tree_autumn",
+   "src": "tile_0313.png",
+   "mode": "inflate",
+   "scale": 2
+  },
+  {
+   "name": "bush_autumn",
+   "src": "tile_0319.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "pine_autumn",
+   "src": "tile_0346.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "hydrant",
+   "src": "tile_0251.png",
+   "mode": "lathe",
+   "size": 0.8
+  },
+  {
+   "name": "trash_can_red",
+   "src": "tile_0252.png",
+   "mode": "lathe",
+   "size": 0.9
+  },
+  {
+   "name": "trash_can",
+   "src": "tile_0253.png",
+   "mode": "lathe",
+   "size": 0.9
+  },
+  {
+   "name": "trash_bag",
+   "src": "tile_0254.png",
+   "mode": "inflate",
+   "size": 0.6
+  },
+  {
+   "name": "bench",
+   "src": [
+    "tile_0270.png",
+    "tile_0271.png"
+   ],
+   "mode": "inflate"
+  },
+  {
+   "name": "fruit_crate",
+   "src": "tile_0276.png",
+   "mode": "inflate",
+   "size": 0.6
+  },
+  {
+   "name": "market_stand",
+   "src": "tile_0277.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "hydrant_red",
+   "src": "tile_0278.png",
+   "mode": "lathe",
+   "size": 0.8
+  },
+  {
+   "name": "bin",
+   "src": "tile_0279.png",
+   "mode": "lathe",
+   "size": 0.9
+  },
+  {
+   "name": "dumpster",
+   "src": "tile_0297.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "shelf",
+   "src": "tile_0303.png",
+   "mode": "slab",
+   "depth": 6
+  },
+  {
+   "name": "mailbox",
+   "src": "tile_0305.png",
+   "mode": "inflate",
+   "size": 1.2
+  },
+  {
+   "name": "chair",
+   "src": "tile_0327.png",
+   "mode": "inflate",
+   "size": 0.9
+  },
+  {
+   "name": "hedge",
+   "src": [
+    "tile_0328.png",
+    "tile_0329.png",
+    "tile_0330.png"
+   ],
+   "mode": "inflate"
+  },
+  {
+   "name": "ac_unit",
+   "src": "tile_0333.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "washer",
+   "src": "tile_0334.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "park_bench",
+   "src": "tile_0381.png",
+   "mode": "slab",
+   "depth": 4
+  },
+  {
+   "name": "traffic_light",
+   "src": "tile_0408.png",
+   "mode": "slab",
+   "depth": 3
+  }
+ ]
+}

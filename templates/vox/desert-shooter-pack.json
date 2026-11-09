@@ -1,0 +1,120 @@
+{
+ "root": "D:/remotion-shorts/assets/kenney/desert-shooter-pack/PNG/Tiles/Tiles",
+ "map": {
+  "#7bd8c4": "green",
+  "#63b8a6": "green",
+  "#9df8e4": "green"
+ },
+ "items": [
+  {
+   "name": "crystal_bush",
+   "src": "tile_0039.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "crystal",
+   "src": "tile_0057.png",
+   "mode": "inflate",
+   "size": 0.6
+  },
+  {
+   "name": "shrub",
+   "src": "tile_0044.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "rocks_small",
+   "src": "tile_0058.png",
+   "mode": "inflate",
+   "size": 0.5
+  },
+  {
+   "name": "rock_pile",
+   "src": "tile_0076.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "boulder",
+   "src": "tile_0082.png",
+   "mode": "inflate",
+   "scale": 2
+  },
+  {
+   "name": "boulder_tall",
+   "src": "tile_0083.png",
+   "mode": "inflate",
+   "scale": 2
+  },
+  {
+   "name": "cypress",
+   "src": "tile_0062.png",
+   "mode": "inflate",
+   "scale": 2
+  },
+  {
+   "name": "cactus_big",
+   "src": "tile_0063.png",
+   "mode": "inflate",
+   "scale": 2
+  },
+  {
+   "name": "cactus_small",
+   "src": "tile_0081.png",
+   "mode": "inflate"
+  },
+  {
+   "name": "dead_tree",
+   "src": "tile_0075.png",
+   "mode": "inflate",
+   "scale": 2
+  },
+  {
+   "name": "round_tree",
+   "src": "tile_0080.png",
+   "mode": "inflate",
+   "scale": 2
+  },
+  {
+   "name": "sign_stop",
+   "src": "tile_0049.png",
+   "mode": "slab",
+   "depth": 2
+  },
+  {
+   "name": "signpost",
+   "src": "tile_0050.png",
+   "mode": "slab",
+   "depth": 2
+  },
+  {
+   "name": "barrel_red",
+   "src": "tile_0202.png",
+   "mode": "lathe",
+   "size": 0.95
+  },
+  {
+   "name": "barrel_green",
+   "src": "tile_0203.png",
+   "mode": "lathe",
+   "size": 0.95
+  },
+  {
+   "name": "chest",
+   "src": "tile_0216.png",
+   "mode": "inflate",
+   "size": 0.7
+  },
+  {
+   "name": "cabinet",
+   "src": "tile_0220.png",
+   "mode": "slab",
+   "depth": 8
+  },
+  {
+   "name": "sand_floor",
+   "src": "tile_0065.png",
+   "mode": "floor",
+   "relief": 1
+  }
+ ]
+}
