@@ -47,6 +47,12 @@ const RAW = {
   khaki:   ["#3a321e", "#5e5232", "#87784a", "#ad9e68", "#cfc290"],
   bark:    ["#5a3830", "#8a5848", "#b47a62", "#d29c80", "#ebc2a4"],
   emu:     ["#18121a", "#2c2226", "#47382f", "#665241", "#8a7458"],
+  // Strasbourg 1518 (The Dancing Plague): rose sandstone (cathedral, door frames), pastel plaster, grey-gold rye,
+  // ergot (dark violet-black spurs). Big areas use steps 1-3.
+  rose:    ["#4a2a30", "#7a4448", "#a8645e", "#c98a7c", "#e4b4a0"],
+  plaster: ["#5e5446", "#8c7e66", "#bcae8c", "#dccfae", "#efe6cc"],
+  rye:     ["#4a4630", "#756e46", "#9e9662", "#bfb682", "#dbd4a6"],
+  ergot:   ["#120a14", "#24142a", "#3a2240"],
 } as const satisfies Record<string, Ramp>;
 
 export type RampName = keyof typeof RAW;

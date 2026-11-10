@@ -139,7 +139,7 @@ export const sheetFrames = (sheet: THREE.Texture, cols: number, rows: number) =>
 
 // ---------------- our cast ----------------
 export type Facing = "front" | "side" | "back";
-export type Expr = "neutral" | "happy" | "talk" | "shock" | "sad" | "angry" | "smug";
+export type Expr = "neutral" | "happy" | "talk" | "shock" | "sad" | "angry" | "smug" | "yawn";
 export type Hat = { kind: "cap" | "tophat" | "helmet" | "hood" | "bonnet" | "slouch"; ramp: RampName; band?: RampName };
 export type Look = {
   skin: RampName; hair: RampName; hairStyle: "short" | "long" | "bun" | "spiky" | "bald";
@@ -153,7 +153,7 @@ export type Look = {
   tie?: RampName;
 };
 /** frame: -1 = idle stand, 0..3 = walk (0/2 contact, 1/3 passing); blink 0..1 (> .5 = closed) */
-export type Pose = { facing: Facing; frame: number; expr?: Expr; blink?: number; mirror?: boolean; arm?: "down" | "up" | "point" };
+export type Pose = { facing: Facing; frame: number; expr?: Expr; blink?: number; mirror?: boolean; arm?: "down" | "up" | "point" | "both" | "left" };
 
 export const VILLAGER: Look = { skin: "skin", hair: "hairBr", hairStyle: "short", top: "blue", bottom: "wood", shoes: "ink" };
 export const GUARD: Look = { skin: "skin", hair: "hairBk", hairStyle: "short", top: "red", bottom: "grey", shoes: "ink", hat: { kind: "helmet", ramp: "grey" }, belt: "ochre" };
@@ -231,12 +231,12 @@ export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
 
   // ---- near arms
   if (side) {
-    p.limb(15, torsoTop + 1, 15 + armSwing, torsoTop + torsoLen - 2, 2, T[2]);
-    p.rect(15 + armSwing, torsoTop + torsoLen - 1, 2, 2, S[3]);
+    if (P.arm === "up" || P.arm === "both" || P.arm === "left") { p.limb(15, torsoTop + 1, 18, torsoTop - 5, 2, T[2]); p.rect(18, torsoTop - 7, 2, 2, S[3]); }
+    else { p.limb(15, torsoTop + 1, 15 + armSwing, torsoTop + torsoLen - 2, 2, T[2]); p.rect(15 + armSwing, torsoTop + torsoLen - 1, 2, 2, S[3]); }
   } else {
     for (const s of [-1, 1]) {
       const x = s < 0 ? C - tHalf - 2 : C + tHalf;
-      const up = (P.arm === "up" && s > 0) || (P.arm === "point" && s > 0);
+      const up = ((P.arm === "up" || P.arm === "point" || P.arm === "both") && s > 0) || ((P.arm === "left" || P.arm === "both") && s < 0);
       const handDy = walk ? ((f === 0) === (s < 0) ? 1 : 0) : 0;
       if (up) { p.rect(x, torsoTop - 5, 2, 6, T[2]); p.rect(x, torsoTop - 7, 2, 2, S[3]); }
       else { p.rect(x, torsoTop + 1, 2, torsoLen - 3 + handDy, s < 0 ? T[3] : T[1]); p.rect(x, torsoTop + torsoLen - 2 + handDy, 2, 2, S[3]); }
@@ -283,7 +283,7 @@ export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
     const closed = (P.blink ?? 0) > 0.5;
     const eyes = side ? [C + 3] : [C - 4, C + 3];
     for (const x of eyes) {
-      if (closed) p.set(x, eyeY + 1, S[1]);
+      if (closed || P.expr === "yawn") p.set(x, eyeY + 1, S[1]);
       else if (P.expr === "happy") { p.set(x - 1, eyeY + 1, K[0]); p.set(x, eyeY, K[0]); p.set(x + 1, eyeY + 1, K[0]); }
       else if (P.expr === "shock") { p.rect(x, eyeY - 1, 1, 3, K[0]); }
       else { p.rect(x, eyeY, 1, 2, K[0]); }
@@ -295,6 +295,7 @@ export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
       case "happy": p.rect(mx - (side ? 0 : 1), mY, mw + (side ? 0 : 2), 1, S[0]); p.rect(mx, mY + 1, mw, 1, S[0]); break;
       case "talk": p.rect(mx, mY, mw, 2, K[0]); break;
       case "shock": p.rect(mx, mY - 1, mw, 3, K[0]); break;
+      case "yawn": p.rect(mx - (side ? 0 : 1), mY - 2, mw + (side ? 1 : 2), 4, K[0]); p.rect(mx, mY - 1, mw, 2, RAMPS.red[1]); break;
       case "sad": p.rect(mx, mY, mw, 1, S[0]); p.set(mx - 1, mY + 1, S[0]); if (!side) p.set(mx + mw, mY + 1, S[0]); break;
       case "smug": p.rect(mx, mY, mw + 1, 1, S[0]); p.set(mx + mw + 1, mY - 1, S[0]); break;
       default: p.rect(mx, mY, mw, 1, S[1]);

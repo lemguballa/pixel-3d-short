@@ -426,6 +426,28 @@ render `scripts/emu_render.sh`. Comedy (deadpan): the model for a funny short wi
 - Sound: a tiny march that keeps deflating (sad-trombone stings on the punchlines), real-world sounds (Lewis gun
   ~9.5 rounds/s, 1930s four-cylinder, the emus' real low drumming call).
 
+## Third full-length short: "The Dancing Plague of 1518" (72 s, 2026-11-09)
+Code `D:/remotion-shorts/src/videos/dancing/` (DancingShort, entry `src/sandboxes/dancing/index.tsx`), project
+`D:/remotion-shorts/projects/dancing-short/` (SCRIPT.md with sources, voice/, make_timing.py, shot_frames.py,
+sheet.sh, audio/dancing_audio.py, NOTES.md), render `scripts/dancing_render.sh`. Eerie history with a crowd: the model
+for a European old-town short and for crowds that do something (dance).
+- New kit `templates/pixel/strasbourg.ts` (late-medieval Alsace): `fachwerk()` gable-front half-timbered house
+  (jetties, braces, St Andrew's crosses, leaded windows, dormer eyes, shop with a deep recess; returns a `lit` lamp
+  grid for night windows, offset +0.012 m to avoid z-fighting with the glass), `stage`, `well`, `marketStall`,
+  `wallLantern`, `drum`/`shawm`/`fiddle` (fine, self-scaled), `townWall`, `gateTower`, `chapel`, `cathedral` (scale 6,
+  far), `linden` (scale 2), `ryePatch(w, d, seed, ergot, fine, sparse)`, `writingDesk`, `ledger`, `candle`, `altar`,
+  `redShoes`, `handCross`, `plinth(h)`, `flask`. New ramps `rose, plaster, rye, ergot`.
+- Sprite additions (sprite.ts): arm `"both"` / `"left"`, a raised near arm in side view, expression `"yawn"`.
+  The dance = stepping frames + arms in turns + a hop + a small roll sway (`World.dance()` in Dancing.tsx); a crowd of
+  ~260 from 40 period looks (`folk()`: coifs, hoods, no modern hats).
+- Lessons: an old town is TALL and NARROW: iso views across a row of houses show only roofs, iso straight down the
+  street reads as an alley; aim iso at the house fronts on the action's side (`[-0.32, 1.0, 1]`). 9 cm voxels are too
+  coarse for crop close-ups: use `fine` (4.5 cm) for the near patch only and keep coarse patches out from under the
+  lens. Anything walking in a shot: route it behind the subject or across, never toward the lens (3 shots needed
+  this). JS `%` is negative for negative indices (crashed the bundle).
+- Sound: music that follows the story (silence on "No music", a diegetic band that sags at the collapse, one bell
+  for the ban). Full render ~6 min (2 chunks).
+
 ## 2D assets -> voxels (Kenney packs and other 2D references)
 The user supplies 2D packs (Kenney tiny-battle, tiny-ski, tiny-dungeon, rpg-urban, mini-dungeon, tiny-city,
 tiny-factory, tiny-farm, desert-shooter, tiny-town, roguelike-modern-city, roguelike-indoors). They are REFERENCES:
