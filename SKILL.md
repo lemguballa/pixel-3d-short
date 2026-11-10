@@ -1,14 +1,19 @@
 ---
 name: pixel-3d-short
-description: Make a ~55-70 s vertical story short (or a shorter clip) in the "pixel sprites in a voxel world" style - 2D pixel-art characters as billboards standing in a 3D VOXEL world (warm baked-AO voxel buildings, terrain, water and props in our own palette, sun shadows, tilt-shift blur, lamp bloom), cameras that switch between eye-level and isometric per beat, emotional voice narration, synthesized SFX + music - rendered with three.js inside Remotion. Sibling of cartoon-3d-short (same story/voice/sound/delivery pipeline, different look). Use when the user asks for a pixel / pixel-art / sprite / voxel / retro short, or says "use the pixel short skill" / "pixel-3d-short". For the flat cartoon look use cartoon-3d-short.
+description: Make a ~55-70 s vertical story short (or a shorter clip) in the "pixel sprites in a voxel world" style - 2D pixel-art characters as billboards standing in a 3D VOXEL world (warm baked-AO voxel buildings, terrain, water and props in our own palette, sun shadows, tilt-shift blur, lamp bloom), cameras that switch between eye-level and isometric per beat, emotional voice narration, synthesized SFX + music - rendered with three.js inside Remotion. Self-contained: story, voice, sound, render, QA and delivery are all in this skill. Use when the user asks for a pixel / pixel-art / sprite / voxel / retro short, or says "use the pixel short skill" / "pixel-3d-short".
 ---
 
 # Pixel sprites in a voxel world: story shorts (three.js + Remotion)
 
-**Skill repo (all templates, scripts and references live here): `D:/Lem/pixel-3d-short/`.** Every `templates/...`,
-`references/...` path below is relative to that folder, even when this SKILL.md is loaded from a synced copy.
-The steps shared with the cartoon skill (topic, script formula, voice, sound, render, QA, delivery) are in
-`D:/Lem/cartoon-3d-short/SKILL.md`.
+**This skill is self-contained.** Every `templates/...` and `references/...` path below is relative to the folder
+this SKILL.md is in (installed copy: `~/.claude/skills/pixel-3d-short/`; source repo: `G:/Lem/Projects/pixel-3d-short/`).
+It grew out of a cartoon-style sibling skill, but nothing here needs that skill: the whole pipeline (topic, script,
+voice, sound, render, QA, delivery) is in "Pipeline" below.
+
+**Setup on a new machine** (once; details in README.md): Node 20+, Python 3.11+ with `numpy scipy pillow soundfile
+faster-whisper`, ffmpeg on PATH, Google Chrome, and a Chatterbox venv (`D:/venvs/chatterbox`, see step 3). Then
+`node templates/scripts/setup_project.mjs D:/remotion-shorts` creates the Remotion project, installs the pinned npm
+packages and copies the scripts into `D:/remotion-shorts/scripts/`. Re-run it after changing a script in the skill.
 
 Status (2026-11-08): **ready for production; first full-length short in progress.** Locked look: voxel world +
 pixel-sprite characters (see LOCKED LOOK). Proven end to end on the 10 s clip "Why is the ocean salty?"
@@ -21,7 +26,7 @@ are NOT used by the pixel pipeline; ignore them (lights.ts and cardshade.ts are 
 - Script, voice and sound: `D:/remotion-shorts/projects/<name>-short/`. Keep every project file on D:, never in the home folder on C:.
 - Style research: `references/` (empty until the reference pass in "Building the look" is done).
 
-User rules that apply (same as cartoon-3d-short):
+User rules:
 - No captions or labels in the video.
 - English only.
 - Voice: one narrator, ~3.1 words/s, performed with emotion that fits each beat (step 3).
@@ -35,10 +40,15 @@ User rules that apply (same as cartoon-3d-short):
   Every sprite and tile is OUR OWN (drawn in code from `palette.ts`, or drawn by the user).
 
 ## REFERENCE SHORT: "The Emu War" (user decision, 2026-11-08)
-The user liked the Emu War output and made it the basis for every short going forward. Start each new short from it:
-- Copy its structure: `src/videos/emu/` (one World class, sets far apart, word-anchored SHOTS, `facingFor()`, actor
-  pools, light presets), `projects/emu-short/` (SCRIPT.md with sources + feeling + picture per line, voice/plan.json,
-  make_timing.py, audio/<name>_audio.py, NOTES.md), `scripts/emu_render.sh` (2 chunks, mux, voice copy, overview, QA).
+The user liked the Emu War output and made it the basis for every short going forward. Its source
+(`src/videos/emu/`, `projects/emu-short/`) lives in the Remotion project on the machine that made it, NOT in this
+repo. If `D:/remotion-shorts/src/videos/emu/` exists, copy from it; otherwise build from `templates/starter/` (the
+salty clip, complete) plus the emu kits that ARE in the repo (`templates/pixel/outback.ts`, `emusprite.ts`) and
+follow the structure described here and in "Second full-length short" below. Render with
+`templates/scripts/render_short.sh` (it replaces emu_render.sh).
+- Copy its structure: one World class, sets far apart, word-anchored SHOTS, `facingFor()`, actor pools, light
+  presets; a project folder with SCRIPT.md (sources + feeling + picture per line), voice/plan.json, make_timing.py,
+  audio/<name>_audio.py, NOTES.md.
 - Match its look: warm sunlit voxel sets with baked AO, low-contrast ground at 1 texel = 1 VOX, sprites 5-25 screen px
   per sprite px, tilt-shift, ~5 of ~18 shots isometric (never two in a row), every shot creeping.
 - Match its process: stills sheet of every shot before rendering (several rounds), 1 fps overview after every render,
@@ -55,18 +65,15 @@ texel size as the sprites** (one sprite pixel = one wall texel = `PX_M` = 0.045 
 colour, smooth camera glides, lens blur and bloom. Animation is on its own clock: sprite frames step at 8-12 fps
 (`ANIM_FPS`) while the camera glides at 30 fps. A fully pixelated frame (`pixelate.ts`) is an option, not the default.
 
-## What carries over from cartoon-3d-short unchanged
-- Steps 1-3 and 8-11: topic and facts, script formula, emotional voice (`templates/scripts/voice_emotion.py`),
-  word timings, sound (`templates/audio/`), mix targets (`mix_check.py`), final render, QA (`short_qa.py`) and the
-  separate deliverables (`swap_voice.py`). Read them in cartoon-3d-short's SKILL.md; they are not repeated here.
-- The engine: `story.ts` (SHOTS, CAMS, XFADE, KICKS, DOF), `lights.ts`, `shade.ts` (two-tone world lighting),
-  `lensblur.ts`, `grade.ts`, `world.ts` / `build.ts` / `cast.ts` structure, the canvas pool, crossfades, flash.
+## Engine basics (inherited from the cartoon engine, all in `templates/pixel/`)
+- `story.ts` (SHOTS, CAMS, XFADE, KICKS, DOF), `lights.ts`, `shade.ts` (two-tone world lighting), `lensblur.ts`,
+  `grade.ts`, the `world.ts` / `build.ts` / `cast.ts` structure, the canvas pool, crossfades, flash.
 - Camera rules: cuts on big jumps, smootherstep glides 18-40 f, every hold creeps, flip kicks on impacts.
-- Every gotcha in cartoon-3d-short about disk (REMOTION_TMP), 8 GB RAM render flags (`--concurrency=1 --timeout=180000`),
-  silent audio track muxing, failed renders stopping the chain, crossfade overlap checks.
+- The old cartoon files (`toon.ts`, `paint.ts`, `cardshade.ts`, `ink.ts`, `Bridge.tsx`) are kept only because the
+  test scenes import a few of them; the table maps each to its pixel replacement.
 
 ## What changes (file map)
-| Cartoon engine | Pixel engine | Notes |
+| Cartoon engine (old) | Pixel engine | Notes |
 |---|---|---|
 | `toon.ts` (Canvas2D vector Pen, bean heads) | `sprite.ts` (`PixelPen`, `drawChar`, `charFrame`) | 32x48 frames, soles on row 47, 1 px ink outline, front/side/back, 4-frame walk, 7 expressions, blinks, hats |
 | `paint.ts` (HD painted textures) | `pixtex.ts` (32x32 tiles, `facadeTex`) | `tiled(tex, wM, hM)` keeps texel density from real metres |
@@ -78,10 +85,46 @@ colour, smooth camera glides, lens blur and bloom. Animation is on its own clock
 | n/a | `sprite_sheet.ts` + `.py` | preview every look/facing/frame without Remotion |
 | `build.ts` boxes + painted facades | `voxel.ts` (`VoxelGrid`, AO mesher) + `desert.ts` (house, tower, stall, lampPost, pot, crate) | voxel world option, see below |
 
-## Pipeline (pixel-specific steps; others as cartoon-3d-short)
-1-3. **Topic, script, voice.** As cartoon-3d-short. Pixel shorts suit game-like beats (a quest, a race, a heist),
-   but the story stays a true one with a physical cause and effect.
-4. **Shot plan** in `story.ts`. Copy `templates/pixel/` to `src/videos/<name>/`, register the composition.
+## Pipeline
+Folders: code in `D:/remotion-shorts/src/videos/<name>/` (entry `src/sandboxes/<name>/index.tsx`), script, voice and
+sound in `D:/remotion-shorts/projects/<name>-short/`, renders in `D:/remotion-shorts/out/<name>/`. Start from
+`templates/starter/` (its README maps every file to where it goes).
+
+1. **Topic and facts.** Pick one surprising true story with a physical cause and effect (it should be visual), plus
+   a simple everyday analogy that explains it. Pixel shorts suit game-like beats (a quest, a race, a heist), but the
+   story stays a true one. Write the facts with their source at the top of `SCRIPT.md` (`templates/SCRIPT_example.md`).
+2. **Script** (~3.1 words/s, about 170-215 words, 55-72 s). Beat formula (proven on the earlier shorts):
+   - **Hook:** the absurd fact in one line ("Seventy-four soldiers knocked down an iron bridge just by walking across it.").
+   - **Setting:** year, place, pride.
+   - **Action:** escalation over three or four beats, each a little bigger.
+   - **Snap:** the moment it breaks.
+   - **Deadpan double line:** "Luckily ... / Unluckily ...".
+   - **Explanation:** one physics idea through an everyday analogy (the kid on a swing).
+   - **Consequence:** the rule it created.
+   - **Callback twist:** the ending.
+   - Never describe on screen what the viewer already sees. Mark each line's feeling (amused, hushed, wistful...) and
+     the picture under it in SCRIPT.md.
+3. **Voice** with `templates/scripts/voice_emotion.py` (Chatterbox TTS + faster-whisper), into `projects/<name>-short/voice/`.
+   - `voice/plan.json` (`templates/starter/voice/plan_example.json`): one entry per line with `text`, `exag`
+     (0.25 hushed .. 0.5 neutral .. 0.9 big), `cfg`, `gap` (silence after, s), `tempo`. Spell out numbers and years.
+   - `ref`: a short neutral reference clip (`ref.wav` next to plan.json) sets the narrator's voice. Use a neutral
+     synthetic read (e.g. a Kokoro TTS line), never a real person's voice. No ref = Chatterbox's built-in voice.
+   - Stage 1 (Chatterbox venv, GPU): `D:/venvs/chatterbox/Scripts/python.exe scripts/voice_emotion.py takes <proj>/voice/plan.json <proj>/voice --n 4`
+     (`--only 3,7` redoes lines). Stage 2 (main Python): `python scripts/voice_emotion.py pick <proj>/voice/plan.json <proj>/voice`
+     keeps the take with the fewest Whisper word errors and writes `voice.wav` (48 kHz), `words.json`, `picks.json`.
+   - The venv: `python -m venv D:/venvs/chatterbox`, then `pip install torch==2.6.0 torchaudio==2.6.0 --index-url
+     https://download.pytorch.org/whl/cu124`, then `pip install chatterbox-tts "setuptools<81"`. Set `HF_HOME=D:/hf-cache`
+     so the model weights (several GB) do not land on C:.
+   - Pace: ~3.1 words/s overall, including pauses. Leave longer gaps at turns in the story. Chatterbox reads slowly
+     (~2.5 words/s): tempo ~1.2 on light lines, ~1.08 on grave ones.
+   - Emotion: never one flat read. Listen to a test line before the full take. Whisper is given the line as a hint,
+     so a clean score does not prove a good read: listen.
+   - Hand-fix word timings in words.json if needed. Everything is timed to words.json: `make_timing.py` turns it
+     into `src/videos/<name>/timing.ts` (word-start frames). A new take -> re-run make_timing.py + the audio script.
+4. **Shot plan** in `story.ts` (or the starter's `CAM` table). Copy the engine files from `templates/pixel/` to
+   `src/videos/<name>/`, register the composition in `src/sandboxes/<name>/index.tsx`.
+   - `SHOTS` anchored to words (`[id, W[line][word] - 2]`), `XFADE` crossfades at place/time changes, `CAMS` per-shot
+     keys, `KICKS` impact shakes, `DOF` lens blur per beat. Every visual reaction lands 0-3 frames before its word.
    - Pixel sprites are small: a character is ~1.7 m and only 38 sprite pixels tall. Screen px per sprite pixel at
      1080x1920 = 1920 * PX_M / (2 * dist * tan(vfov / 2)): ~20 at 6 m / fov 40, ~10 at 12 m, ~5 at 24 m. Below ~4
      the sprite turns to mush; above ~25 it looks like a blown-up icon. Keep featured characters 5-20 m from the lens
@@ -106,6 +149,41 @@ colour, smooth camera glides, lens blur and bloom. Animation is on its own clock
      hides far-texture shimmer.
    - Optional retro: `pixelatePass(camera, { cell: 3-6, quant: true })` as the last child. With cell > 1, snap the
      camera (`snapCamera`) and slow the glides, or the frame crawls.
+   - Every pixel-sized post parameter scales with output height / 1920 (stills render at 0.5, finals at 1).
+8. **Sound** (`templates/audio/`: timeline.py, sfx_gen.py, sfx.py, music.py, instruments.py, dsp.py, mix.py; for a
+   short clip one self-contained `templates/starter/audio/short_audio.py` + `dsp.py` is enough), into
+   `projects/<name>-short/audio/`.
+   - Event table -> synthesized SFX plus an original score ducked under the voice. All sound is our own synthesis.
+   - Output: `mix.wav` (48 kHz, exact video length), `stem_voice/music/sfx.wav`, `stem_bed.wav` (music + SFX, no
+     voice) and `cues.md`.
+   - Mix targets while the narrator speaks (`python scripts/mix_check.py <audioDir>` must pass; it reads
+     `../voice/words.json`):
+     - Music: median at least 14 LU under the voice, worst moments (p5) at least 8 LU under. Duck -6 dB under speech.
+     - SFX: worst moments at least 10 LU under the voice. Big hits go in gaps between lines, never louder than the voice.
+     - Music swells between lines stay at least 4 LU under the voice.
+     - Master -15 LUFS, true peak at most -1.2 dBTP. (A mix at 10.5 median / 2.6 p5 was too hot; 15.2 / 9.7 passed.)
+     - Section targets that worked (LU under the voice): lively -13, quiet or grave -19, coda -12.5. Event levels:
+       under speech -6 to -10, hits in gaps up to +1.
+     - The no-voice bed goes through the limiter, never a gain trim, or a swapped voice sits wrongly against it.
+   - Lock the picture's timing before the sound is made. Any later timing change means re-running the sound.
+9. **Look checks.** Stills of every shot before any full render, several rounds:
+   `REMOTION_TMP=D:/remotion-tmp PIXEL_ENTRY=src/sandboxes/<name>/index.tsx node scripts/pixel-stills.mjs out/<name>/x_ 100,400 0.5 <CompId>`.
+   - Side-by-sides against reference frames: `python scripts/sbs_sheet.py out.jpg --ours ... --ref ...`.
+   - Send them to an Opus max verifier: 1-3 images, a ≤200-word verdict. Fix, repeat.
+   - Go through the DON'T REPEAT checklist below.
+10. **Final render**: from D:/remotion-shorts, `bash scripts/render_short.sh <name> <CompId> src/sandboxes/<name>/index.tsx [audioDir] [shots.json]`.
+    It archives the previous render to `versions/`, renders 1080x1920 (h264 crf 16, `--concurrency=1
+    --timeout=180000` for 8 GB RAM), muxes both audio versions with `-map 0:v:0 -map 1:a:0` (Remotion writes a
+    silent track), copies the voice, writes the 1 fps `overview.jpg` and runs `short_qa.py` (black, white, frozen and
+    pop frames, loudness, contact sheets; `shots.json` = `{"shots":[{"id":1,"a":0,"b":130}], "flash":[a,b], "xfade":[[a,b]]}`
+    marks planned flashes and crossfades). A failed render stops the chain.
+    - Fix anything QA or the overview shows, then run a deep Opus audit.
+11. **Deliver.** Always hand over these separately, in `out/<name>/`, then write NOTES.md and add new lessons here:
+    - `<name>_no_voice.mp4`: picture + music + SFX, no narration.
+    - `<name>_voice.wav`: narration alone, full length from 0:00, at mix level, 48 kHz.
+    - `<name>_full.mp4`: everything together, for reviewing.
+    - To replace the voice: `python scripts/swap_voice.py <name>_no_voice.mp4 <name>_voice.wav new.wav out.mp4`.
+      A new take must keep the same timing, because picture and ducking follow words.json.
 
 ## Proof of concept: PixelTest
 `templates/pixel/PixelTest.tsx`: 150 f, 1080x1920. A street of pixel-tiled houses, billboard trees and bushes,
@@ -418,7 +496,7 @@ kenney.nl blocks scripted downloads: the user downloads and unzips each pack to
   blocked the end two-shot and had to move.
 
 ## Building the look (do this before the first real short)
-The cartoon look reached its scores because it was measured against references first. Do the same here:
+The earlier cartoon look reached its scores because it was measured against references first. Do the same here:
 1. **Collect references** (user's choice; private study only): 20-40 stills of the pixel-in-3D look the user likes,
    into `references/frames/`, and contact sheets into `references/sheets/` (`sbs_sheet.py` makes side-by-sides).
 2. **Measure** with one agent per topic, numbers not adjectives, into `references/reports/`: `sprites.md` (sprite
@@ -427,13 +505,40 @@ The cartoon look reached its scores because it was measured against references f
    (tilt-shift strength per shot type, fog), `lighting.md`, `motion.md` (camera speeds, sprite anim fps), `grade.md`.
    Shared brief in `references/reports/CONTEXT.md`. Then fill `references/STYLE_BIBLE.md`.
 3. **Tune** `palette.ts`, `PX_M`, `sprite.ts` proportions, `pixtex.ts`, `lights.ts`, lens and grade to the reports,
-   using the look-match loop from cartoon-3d-short (sandboxes per owner, merge, Opus max verifier with side-by-sides).
+   using the look-match loop (below).
    Owners for the pixel engine: cam = story.ts; world = world.ts, lights.ts, shade.ts, grade.ts; mat = pixtex.ts,
    build.ts, palette.ts; char = sprite.ts, cast.ts, spriteshade.ts; post = Bridge.tsx, lensblur.ts, pixelate.ts.
 4. **Port the engine.** `world.ts` / `cast.ts` / `build.ts` still call the cartoon `toon.ts` / `paint.ts` / `cardShade`.
    Switch them to `sprite.ts` / `pixtex.ts` / `spriteMaterial` (cast.ts: the Pool's Req draws with a Pen; give it a
    `charFrame` texture instead) and drop `toon.ts`, `paint.ts`, `cardshade.ts`, `ink.ts` once nothing imports them.
-   Record the final look values here, as cartoon-3d-short does.
+   Record the final look values here.
+
+### Look-match loop (reuse for any "make it look like X" pass)
+1. Measure the target into numbers (reports above), never adjectives.
+2. Split the engine by owner (cam, world, mat, char, post). Each owner works in its own sandbox: a copy of the short
+   in `src/videos/<name>_<owner>/` with its own entry `src/sandboxes/<n>/index.tsx`, so passes never collide.
+3. Each owner renders stills (`pixel-stills.mjs` with `PIXEL_ENTRY`), makes side-by-sides with `sbs_sheet.py`, and
+   iterates until its numbers match.
+4. Merge the owners' changes into the real short, render the same frames, and send 1-3 side-by-sides to an Opus max
+   verifier for a ≤200-word verdict. Repeat from 2 for whatever it flags.
+5. Sub-agents can't write report files in this harness: ask them for a ≤150-word final message and save it yourself
+   to `out/<name>/<n>/REPORT.md`.
+
+## General gotchas (render, disk, tooling)
+- **Disk:** every Remotion bundle copies `public/` into the temp folder (`remotion-webpack-bundle-*`) and never
+  deletes it; a full system drive kills renders with ENOSPC. Always render with `REMOTION_TMP=D:/remotion-tmp`
+  (`pixel-stills.mjs` and `render_short.sh` set TEMP/TMP from it). When a project is finished and nothing is
+  rendering, delete its `remotion-webpack-bundle-*` and `puppeteer_dev_chrome_profile-*` folders there (ask first).
+- In JS strings write `"D:/remotion-tmp"`, never `"D:\remotion-tmp"` (`\r` becomes a carriage return).
+- 8 GB RAM: render with `--concurrency=1 --timeout=180000`. Stills at 0.5 take 1-8 s each after a ~40 s bundle.
+- Remotion writes a silent audio track: always mux with `-map 0:v:0 -map 1:a:0`.
+- R3F clamps dpr to ≥ 1, so `--scale 0.5` stills still render a 1080x1920 buffer: pixel-sized post parameters must
+  scale with output height / 1920, not with dpr.
+- Scratch `.ts` files inside `out/` break `tsc`: name them `.txt`.
+- Crossfades: check that the outgoing and incoming shots both exist over the whole overlap.
+- Film grain bloats the file (2.5 % grain: 910 MB instead of ~250 MB) and turns to mush on YouTube: keep it off.
+- Props closer than ~2 m to a lens become huge cut-off blobs at the frame edge; re-check near props whenever a camera moves.
+- Serious beats: no slapstick poses, no comic faces, no gunfire SFX. Keep the lens far away and let music drop to wind.
 
 ## Pixel gotchas
 - **Mixed pixel sizes** (a sprite scaled up next to one at `PX_M`) break the look at once. Bigger things get more

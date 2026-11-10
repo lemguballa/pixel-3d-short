@@ -49,7 +49,7 @@ Open questions for the measuring pass: exact voxel size relative to a door, AO s
 - Camera elevation range on characters:
 
 ## Script formula
-- As cartoon-3d-short unless the references show otherwise.
+- As SKILL.md step 2 (beat formula) unless the references show otherwise.
 
 ## Reference 2: Interior Voxel Pack (lepyoshka, Unity Asset Store 111252), studied 2026-11-08
 Paid asset under the Unity Asset Store EULA: study only. We never buy-and-import, copy, trace or recolour its models;

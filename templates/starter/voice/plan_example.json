@@ -1,5 +1,5 @@
 {
- "ref": "D:/remotion-shorts/projects/salty-short/voice/ref.wav",
+ "ref": "ref.wav",
  "tempo": 1.2,
  "lines": [
   {"text": "Why is the ocean salty?", "exag": 0.65, "cfg": 0.4, "gap": 0.35, "tempo": 1.15},

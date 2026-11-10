@@ -1,6 +1,6 @@
-"""Emotional narration for the cartoon-3d-short skill. Two stages, because the TTS and Whisper live in different Pythons.
+"""Emotional narration for the pixel-3d-short skill. Two stages, because the TTS and Whisper live in different Pythons.
 
-plan.json: {"ref": "ref.wav", "lines": [{"text": "...", "exag": 0.5, "cfg": 0.4, "temp": 0.8, "gap": 0.5}, ...]}
+plan.json: {"ref": "ref.wav" (relative to plan.json; null = Chatterbox's built-in voice),"lines": [{"text": "...", "exag": 0.5, "cfg": 0.4, "temp": 0.8, "gap": 0.5}, ...]}
   exag = emotional intensity (0.25 hushed .. 0.5 neutral .. 0.9 big). cfg = lower is slower and looser. gap = silence AFTER the line, s.
   tempo = pitch-preserving speed-up applied at pick time (plan-level default, per-line override). Chatterbox reads slowly: expect ~1.15.
 
@@ -44,6 +44,13 @@ def stage_takes(a, plan):
     d = os.path.join(a.dir, "takes")
     os.makedirs(d, exist_ok=True)
     only = {int(x) for x in a.only.split(",")} if a.only else None
+    # reference clip for the voice: a path relative to plan.json, or none (null / missing file) = Chatterbox's built-in voice
+    ref = plan.get("ref")
+    if ref and not os.path.isabs(ref):
+        ref = os.path.join(os.path.dirname(os.path.abspath(a.plan)), ref)
+    if ref and not os.path.exists(ref):
+        print(f"ref {ref} not found: using Chatterbox's built-in voice", flush=True)
+        ref = None
     for i, L in enumerate(plan["lines"]):
         if only and i + 1 not in only:
             continue
@@ -52,7 +59,7 @@ def stage_takes(a, plan):
             if os.path.exists(p) and not only:
                 continue
             torch.manual_seed(1000 * (i + 1) + k)
-            w = model.generate(L["text"], audio_prompt_path=plan["ref"], exaggeration=L.get("exag", 0.5),
+            w = model.generate(L["text"], audio_prompt_path=ref, exaggeration=L.get("exag", 0.5),
                                cfg_weight=L.get("cfg", 0.4), temperature=L.get("temp", 0.8))
             torchaudio.save(p, w.cpu(), model.sr)
             print(p, f"{w.shape[-1] / model.sr:.2f}s", flush=True)

@@ -1,20 +1,20 @@
 # Pixel 3D Shorts (Claude skill)
 
-The pixel-art sibling of the cartoon-3d-short skill. It makes 55-70 s vertical animated story shorts in a
+A self-contained Claude skill (it grew out of an earlier cartoon-style short skill, but needs nothing from it). It makes 55-70 s vertical animated story shorts in a
 "pixel sprites in a 3D world" style: pixel-art characters and pixel-tiled buildings in a lit 3D diorama with real
 shadows, fog, tilt-shift lens blur, gliding cameras, voice narration, synthesized music and SFX. Everything is rendered
 with three.js inside Remotion on your own PC, with no AI video generator.
 
-Status: the story, voice, sound and delivery pipeline is the proven one from cartoon-3d-short. The pixel look has a
-working proof-of-concept scene; references and measured look values come next (see `SKILL.md`, "Building the look").
+Status: the full pipeline (story, voice, sound, render, QA, delivery) is in `SKILL.md` and runs from this repo alone:
+the starter clip in `templates/starter/` goes from script to the three delivery files with only the files here.
 
 ## What's inside
 | Path | What it is |
 |---|---|
-| `SKILL.md` | The skill: what changes from the cartoon pipeline, the pixel rules, gotchas, the look-building plan |
+| `SKILL.md` | The skill: the whole pipeline (steps 1-11), the pixel rules, gotchas, the look-building plan |
 | `templates/pixel/` | The engine (copied from the bridge short) plus the pixel modules: `palette.ts`, `sprite.ts`, `pixtex.ts`, `spriteshade.ts`, `pixelate.ts`, `voxel.ts` + `desert.ts` (voxel buildings), and the `PixelTest.tsx` / `DesertTest.tsx` demo scenes |
 | `templates/audio/` | Synthesized sound: SFX, music, the mix with ducking and loudness (unchanged) |
-| `templates/scripts/` | Voice, QA, mix check, voice swap, stills (`pixel-stills.mjs`), sprite-sheet preview (`sprite_sheet.ts/.py`) and the 2D-to-voxel converter (`img2vox.py`) |
+| `templates/scripts/` | Project setup (`setup_project.mjs`), final render + delivery (`render_short.sh`), voice, QA, mix check, voice swap, stills (`pixel-stills.mjs`), sprite-sheet preview (`sprite_sheet.ts/.py`) and the 2D-to-voxel converter (`img2vox.py`) |
 | `templates/vox/` | Conversion manifests, one per asset pack: all 12 Kenney packs (309 voxel models, CC0, used as references) plus `_example.json` |
 | `templates/pixel/VoxGallery.tsx` | Engine check of one converted pack (inputProps `{"pack": "..."}`); sandbox entry `templates/sandbox_voxgallery_example.tsx` |
 | `templates/pixel/items.ts` + `ItemTest.tsx` | Small items: true-size voxels in the world, pixel sprites in hands (voxel fallback when a sprite is too small to read) |
@@ -25,9 +25,28 @@ working proof-of-concept scene; references and measured look values come next (s
 | `references/` | Empty skeleton for the pixel style study, plus `ours/` with the first proof-of-concept renders |
 
 ## Install
-1. Copy this folder to `~/.claude/skills/pixel-3d-short/`.
-2. You need [Remotion](https://www.remotion.dev/) with `@remotion/three` and `@react-three/postprocessing` 3.0.4, plus Node, Python 3 and ffmpeg.
-3. In Claude Code, say: *"Use the pixel short skill and make a short about …"*.
+Tested on Windows 11 with an NVIDIA GPU (8 GB). Keep the big folders on a drive with space (D: below).
+
+1. **Skill:** copy this folder to `~/.claude/skills/pixel-3d-short/` (leave out `.git`).
+2. **Tools:** Node 20+, Python 3.11+, Google Chrome (renders use it with `--gl=angle`), and ffmpeg on PATH
+   (`winget install Gyan.FFmpeg`, then open a new terminal).
+3. **Python packages** (main Python): `pip install numpy scipy pillow soundfile faster-whisper`.
+4. **Voice venv** (Chatterbox TTS, separate because it pins torch):
+   ```
+   python -m venv D:/venvs/chatterbox
+   D:/venvs/chatterbox/Scripts/python.exe -m pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cu124
+   D:/venvs/chatterbox/Scripts/python.exe -m pip install chatterbox-tts "setuptools<81"
+   setx HF_HOME D:\hf-cache
+   ```
+   (`HF_HOME` keeps the model weights, several GB, off C:. No NVIDIA GPU: install torch without the cu124 index; it runs on CPU, slowly.)
+5. **Remotion project:** `node templates/scripts/setup_project.mjs D:/remotion-shorts`. It creates the folders,
+   installs the pinned Remotion / three.js / `@react-three/postprocessing` 3.0.4 packages and copies the scripts.
+6. **Optional, Kenney models:** download the CC0 packs from kenney.nl to `D:/remotion-shorts/assets/kenney/<pack>/`
+   and convert them (SKILL.md, "2D assets -> voxels"). Without them, scenes skip those props (e.g. no trees in the starter).
+7. In Claude Code, say: *"Use the pixel short skill and make a short about …"*.
+
+**Check the install** with the starter clip: follow `templates/starter/README.md`, then
+`bash scripts/render_short.sh salty SaltyShort src/sandboxes/salty/index.tsx` from `D:/remotion-shorts`.
 
 ## License
 The code and docs are MIT (see `LICENSE`).

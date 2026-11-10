@@ -15,3 +15,16 @@ Start every new short from these files; they are the proven, complete path (scen
 Also copy the engine files the scene imports from `templates/pixel/` (palette, sprite, spriteshade, voxel, shade,
 lensblur, grade, cams, + builders you use: desert, interior, items) into `src/videos/<name>/`.
 The scene still contains the salty-specific world (terrain heightmap, river, sea, rain, salt): replace it.
+
+## Run order (from `D:/remotion-shorts`, after `setup_project.mjs`)
+1. Write `projects/<name>-short/SCRIPT.md` and `voice/plan.json` (optional `voice/ref.wav`: a neutral synthetic read).
+2. Voice takes (GPU venv): `D:/venvs/chatterbox/Scripts/python.exe scripts/voice_emotion.py takes projects/<name>-short/voice/plan.json projects/<name>-short/voice --n 4`
+3. Pick + word timings: `python scripts/voice_emotion.py pick projects/<name>-short/voice/plan.json projects/<name>-short/voice`
+4. Timing: `python projects/<name>-short/make_timing.py` (writes `src/videos/<name>/timing.ts`)
+5. Stills of every shot: `REMOTION_TMP=D:/remotion-tmp PIXEL_ENTRY=src/sandboxes/<name>/index.tsx node scripts/pixel-stills.mjs out/<name>/x_ 0,100,200 0.5 <CompId>`
+6. Sound + check: `python projects/<name>-short/audio/<name>_audio.py` then `python scripts/mix_check.py projects/<name>-short/audio` (must pass)
+7. Render + deliver: `bash scripts/render_short.sh <name> <CompId> src/sandboxes/<name>/index.tsx`
+
+Tested from a clean setup on 2026-11-10: steps 2-7 ran on the salty clip using only repo files. The Kenney tree
+models are optional (missing ones are skipped). The music levels in `short_audio.py` were tuned to the original
+take: with a new voice, re-tune the music level / duck depth (`dbg(-8)` near the end of the script) until mix_check passes.
