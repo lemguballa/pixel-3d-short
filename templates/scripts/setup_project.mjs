@@ -5,6 +5,7 @@
 //   assets/kenney/*.zip -> unpacked, then -> <projectDir>/assets/kenney/ (source packs, input for img2vox.py)
 //   assets/vox/    -> <projectDir>/public/pixel/vox/ (the converted voxel library, ready to load)
 //   assets/items/  -> <projectDir>/public/pixel/items/
+//   assets/voice/  -> <projectDir>/assets/voice/ (narrator reference clip, Kokoro bm_george)
 // Existing asset files are kept. Python, ffmpeg and the voice venv: README.md.
 import fs from "node:fs";
 import path from "node:path";
@@ -63,7 +64,7 @@ const copyTree = (src, dst) => {
   }
   return n;
 };
-for (const [src, dst] of [["assets/kenney", "assets/kenney"], ["assets/vox", "public/pixel/vox"], ["assets/items", "public/pixel/items"]]) {
+for (const [src, dst] of [["assets/kenney", "assets/kenney"], ["assets/vox", "public/pixel/vox"], ["assets/items", "public/pixel/items"], ["assets/voice", "assets/voice"]]) {
   fs.mkdirSync(path.join(dir, dst), { recursive: true });
   console.log(`assets ${src} -> ${dst}: ${copyTree(path.join(repo, src), path.join(dir, dst))} new files`);
 }

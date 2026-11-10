@@ -116,8 +116,12 @@ sound in `D:/remotion-shorts/projects/<name>-short/`, renders in `D:/remotion-sh
 3. **Voice** with `templates/scripts/voice_emotion.py` (Chatterbox TTS + faster-whisper), into `projects/<name>-short/voice/`.
    - `voice/plan.json` (`templates/starter/voice/plan_example.json`): one entry per line with `text`, `exag`
      (0.25 hushed .. 0.5 neutral .. 0.9 big), `cfg`, `gap` (silence after, s), `tempo`. Spell out numbers and years.
-   - `ref`: a short neutral reference clip (`ref.wav` next to plan.json) sets the narrator's voice. Use a neutral
-     synthetic read (e.g. a Kokoro TTS line), never a real person's voice. No ref = Chatterbox's built-in voice.
+   - **Narrator: Kokoro `bm_george` (British male), the house voice.** `ref` in plan.json is a short neutral
+     reference clip that Chatterbox clones; every short uses George: copy
+     `D:/remotion-shorts/assets/voice/ref_bm_george.wav` (installed by setup from `assets/voice/`) to
+     `projects/<name>-short/voice/ref.wav`. Regenerate it (or try another Kokoro voice) with
+     `<kokoro venv>/python templates/scripts/make_ref.py <out.wav> --voice bm_george` (setup in the script header).
+     Never a real person's voice. No ref = Chatterbox's built-in voice (only as a fallback).
    - Stage 1 (Chatterbox venv, GPU): `D:/venvs/chatterbox/Scripts/python.exe scripts/voice_emotion.py takes <proj>/voice/plan.json <proj>/voice --n 4`
      (`--only 3,7` redoes lines). Stage 2 (main Python): `python scripts/voice_emotion.py pick <proj>/voice/plan.json <proj>/voice`
      keeps the take with the fewest Whisper word errors and writes `voice.wav` (48 kHz), `words.json`, `picks.json`.

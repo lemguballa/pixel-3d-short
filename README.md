@@ -43,6 +43,8 @@ SKILL.md too.
    setx HF_HOME D:\hf-cache
    ```
    (`HF_HOME` keeps the model weights, several GB, off C:. No NVIDIA GPU: install torch without the cu124 index; it runs on CPU, slowly.)
+   Optional, only to remake the narrator clip (`assets/voice/ref_bm_george.wav` ships ready): a Kokoro venv with
+   `pip install kokoro-onnx soundfile` plus the model files; see `templates/scripts/make_ref.py`.
 5. **Remotion project:** `node templates/scripts/setup_project.mjs D:/remotion-shorts`. It creates the folders,
    installs the pinned Remotion / three.js / `@react-three/postprocessing` 3.0.4 packages, copies the scripts and
    installs the bundled assets (Kenney packs, the converted voxel library, item sprites).

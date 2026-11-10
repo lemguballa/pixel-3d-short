@@ -17,7 +17,7 @@ lensblur, grade, cams, + builders you use: desert, interior, items) into `src/vi
 The scene still contains the salty-specific world (terrain heightmap, river, sea, rain, salt): replace it.
 
 ## Run order (from `D:/remotion-shorts`, after `setup_project.mjs`)
-1. Write `projects/<name>-short/SCRIPT.md` and `voice/plan.json` (optional `voice/ref.wav`: a neutral synthetic read).
+1. Write `projects/<name>-short/SCRIPT.md` and `voice/plan.json`; copy the narrator clip: `cp assets/voice/ref_bm_george.wav projects/<name>-short/voice/ref.wav`.
 2. Voice takes (GPU venv): `D:/venvs/chatterbox/Scripts/python.exe scripts/voice_emotion.py takes projects/<name>-short/voice/plan.json projects/<name>-short/voice --n 4`
 3. Pick + word timings: `python scripts/voice_emotion.py pick projects/<name>-short/voice/plan.json projects/<name>-short/voice`
 4. Timing: `python projects/<name>-short/make_timing.py` (writes `src/videos/<name>/timing.ts`)

@@ -18,7 +18,7 @@ Stills sheets and the final 1 fps overview of each are in `references/shorts/<na
 | `<name>/project/*` | `<project>/projects/<name>-short/` (SCRIPT.md, NOTES.md, make_timing.py, voice/, audio/) |
 
 The Python scripts find `<project>` from their own location (override with `REMOTION_PROJECT`). To re-render, you
-need a voice: put a neutral `ref.wav` in `voice/`, run the voice steps (SKILL.md step 3), then `make_timing.py`, the
+need a voice: copy `<project>/assets/voice/ref_bm_george.wav` (the house narrator) to `voice/ref.wav`, run the voice steps (SKILL.md step 3), then `make_timing.py`, the
 audio script, and `render_short.sh <name> <CompId> src/sandboxes/<name>/index.tsx`. Comp ids: `EmuShort`,
 `YamaguchiShort`, `DancingShort`. The emu folder also has `sheet.py` (stills contact sheet); dancing has
 `shot_frames.py` (one frame per shot) and `sheet.sh`.
