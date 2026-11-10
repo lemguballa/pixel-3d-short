@@ -1,0 +1,44 @@
+{
+ "carrot": {
+  "w": 5,
+  "h": 7,
+  "native": "tiny-farm/carrot",
+  "size": 0.3
+ },
+ "tomato": {
+  "w": 5,
+  "h": 5,
+  "native": "tiny-farm/tomato",
+  "size": 0.22
+ },
+ "cabbage": {
+  "w": 7,
+  "h": 6,
+  "native": "tiny-farm/cabbage",
+  "size": 0.3
+ },
+ "corn": {
+  "w": 8,
+  "h": 8,
+  "native": "tiny-farm/corn",
+  "size": 0.34
+ },
+ "potion_red": {
+  "w": 6,
+  "h": 7,
+  "native": "tiny-dungeon/potion_red",
+  "size": 0.3
+ },
+ "potion_blue": {
+  "w": 6,
+  "h": 7,
+  "native": "tiny-dungeon/potion_blue",
+  "size": 0.3
+ },
+ "sword": {
+  "w": 10,
+  "h": 18,
+  "native": "tiny-dungeon/sword",
+  "size": 0.95
+ }
+}

@@ -1,5 +1,5 @@
 {
- "root": "D:/remotion-shorts/assets/kenney/desert-shooter-pack/PNG/Tiles/Tiles",
+ "root": "../../assets/kenney/desert-shooter-pack/PNG/Tiles/Tiles",
  "map": {
   "#7bd8c4": "green",
   "#63b8a6": "green",

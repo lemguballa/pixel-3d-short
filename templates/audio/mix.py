@@ -22,7 +22,7 @@ CEIL_DBTP = -1.2                 # limiter ceiling (spec: true peak <= -1 dBTP)
 DUCK_DB = -6.0  # SKILL.md step 8                   # music dip while the voice speaks (key = words.json, not the audio)
 
 # music level per section, LU relative to the voice in that section (after ducking); "+3 dB music" standard
-# (user standard: bed -10 instead of the old -13; sway/swing deliberately softer and warmer, rule/tourists leave room
+# (house standard: bed -10 instead of the old -13; sway/swing deliberately softer and warmer, rule/tourists leave room
 # for the hammer blows and the strolling footsteps)
 MUSIC_TARGET = {"hook": -9.5, "town": -10.5, "march": -10.0, "bounce": -10.0, "whistle": -9.5, "tension": -10.0,
                 "sway": -12.0, "swing": -11.5, "march2": -10.5, "rule": -11.5, "tourists": -11.0}

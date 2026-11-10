@@ -1,4 +1,4 @@
-// Small-item scale test: the same market table four ways, so the user can pick how small props (produce, potions,
+// Small-item scale test: the same market table four ways, to compare how small props (produce, potions,
 // weapons) are made. inputProps { mode: "now" | "scaled" | "grid" | "sprite" }:
 //   now    native img2vox models (1 source px = 1 world voxel: a 16 px carrot is 1.4 m)      -> too big
 //   scaled the same models shrunk to true size (finer voxels than the world)                 -> option A

@@ -12,7 +12,7 @@
 - Picture: one voxel world (terrain 0.18 m voxels; props on the 0.09 m grid). S1 beach, kid from behind, waves;
   S2 low valley camera on the rainy salt-veined mountain, salt sparkles pop and slide; S3 camera rides the river with
   floating sparkles; S4 low beach shot into a low sun, mist wisps lift, sparkles stay glinting, the kid turns happy on
-  "salt stays". Eye-level / low cameras only (user: never isometric).
+  "salt stays". Eye-level / low cameras only (by design: never isometric).
 - Fixes made on the way: camera first stood over the river mouth (river filled the frame) -> beach shots moved left
   of the mouth; Kenney oaks read as green walls side-on (flat inflate) -> pines only near cameras; rain streaks next
   to the lens -> rain volume kept 4+ m away; mist puffs read as clouds -> thinner, lower, 42 % opacity;

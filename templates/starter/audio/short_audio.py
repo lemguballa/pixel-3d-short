@@ -7,7 +7,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dsp import SR, ns, tt, dbg, rng, lp, hp, bp, colored, smooth_noise, fades, place, pan, widen, integrated, momentary, true_peak, read_wav, write_wav
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-P = "D:/remotion-shorts/"
+# Remotion project root: this file lives in <project>/projects/<name>-short/audio/ (override with REMOTION_PROJECT)
+P = os.environ.get("REMOTION_PROJECT", os.path.normpath(os.path.join(HERE, "..", "..", ".."))).replace("\\", "/").rstrip("/") + "/"
 T = json.loads(re.search(r"export const T = (\{.*?\})", open(P + "src/videos/salty/timing.ts").read()).group(1))
 FPS = 30
 f2s = lambda f: f / FPS

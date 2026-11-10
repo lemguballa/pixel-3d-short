@@ -1,5 +1,5 @@
 {
- "root": "D:/remotion-shorts/assets/kenney/tiny-ski/Tiles",
+ "root": "../../assets/kenney/tiny-ski/Tiles",
  "map": {
   "#eef8fe": "white",
   "#ebf3f6": "white",

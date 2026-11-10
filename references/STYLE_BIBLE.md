@@ -3,12 +3,14 @@
 Fill this from `reports/*.md` once the references are collected and measured (SKILL.md, "Building the look").
 Every line should be a number or a rule that can be checked on a still, not an adjective.
 
-## Reference 1: "Voxel Desert Town" (studied 2026-11-07, chosen by the user)
+## Reference 1: "Voxel Desert Town" (studied 2026-11-07, chosen as the base style)
 Source: https://maxparata.itch.io/voxel-desert-town (MagicaVoxel models by Max Parata, CC BY-ND 4.0).
-We take the STYLE only and build our own buildings in code (`templates/pixel/desert.ts`). We never import, recolour
-or redistribute the pack's models: ND forbids modified versions. If a short ever uses the pack's models as they are,
+The original pack (9 buildings, `.vox` + `.obj`, unmodified) is bundled in `assets/voxel-desert-town/` for study.
+We take the STYLE only and build our own buildings in code (`templates/pixel/desert.ts`). We never recolour, re-voxelize
+or edit the pack's models, and never share modified versions (ND forbids them; the unmodified pack may be shared with
+credit, which is how it is bundled here). If a short ever uses the pack's models as they are,
 credit "Max Parata" in the description.
-Traits taken (first pass, by eye from the store renders, not measured yet):
+Traits taken (first pass, by eye from the store renders, not measured yet; the bundled `.vox` files allow exact measurements):
 - **Voxels, not tiles:** buildings are cube-built geometry; the pixel look comes from the voxel grain. Ours: VOX = 0.09 m (2 sprite px).
 - **Walls:** warm sand adobe, mostly one calm tone, rare darker blotches, lighter top rows; stones stick out 1 voxel
   in 2-5 x 1-3 clusters; occasional chipped holes.

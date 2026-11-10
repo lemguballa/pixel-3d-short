@@ -145,7 +145,7 @@ const s3z = (f: number) => S3_Z0 + (S3_Z1 - S3_Z0) * lin(f, CUT.s3, CUT.s4);
 const riverTop = (z: number) => YB + cellsUp(waterLevel(riverX(z), z)) * TV;
 
 
-// ISOMETRIC comparison cameras (user request 2026-11-08, one-off A/B against the eye-level cut; the rule for real
+// ISOMETRIC comparison cameras (2026-11-08, one-off A/B against the eye-level cut; the rule for real
 // shorts stays eye-level): fixed diagonal view ~35 deg down through a long lens (fov 14), so the world reads near
 // orthographic. Same targets, same cuts, same timing as CAM.
 const ISO_FOV = 14;

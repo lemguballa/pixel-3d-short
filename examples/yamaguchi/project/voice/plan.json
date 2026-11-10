@@ -1,0 +1,125 @@
+{
+ "ref": "ref.wav",
+ "tempo": 1.15,
+ "lines": [
+  {
+   "text": "He survived Hiroshima, took a train home, and was in Nagasaki three days later.",
+   "exag": 0.55,
+   "cfg": 0.4,
+   "gap": 0.51,
+   "tempo": 1.322
+  },
+  {
+   "text": "August, nineteen forty-five. Tsutomu Yamaguchi, a Mitsubishi ship designer, is on a work trip in Hiroshima.",
+   "exag": 0.5,
+   "cfg": 0.4,
+   "gap": 0.3,
+   "tempo": 1.357
+  },
+  {
+   "text": "On his last morning, he walks back to the office for a stamp he forgot.",
+   "exag": 0.5,
+   "cfg": 0.4,
+   "gap": 0.3,
+   "tempo": 1.38
+  },
+  {
+   "text": "Then: a bomber overhead. Two small parachutes. And a great flash.",
+   "exag": 0.45,
+   "cfg": 0.3,
+   "gap": 0.42,
+   "tempo": 1.242
+  },
+  {
+   "text": "Three kilometers away, it throws him down, burns his left side and bursts his eardrums.",
+   "exag": 0.45,
+   "cfg": 0.35,
+   "gap": 0.47,
+   "tempo": 1.288
+  },
+  {
+   "text": "He spends the night in a shelter, then, bandaged, takes the train home.",
+   "exag": 0.4,
+   "cfg": 0.35,
+   "gap": 0.3,
+   "tempo": 1.288
+  },
+  {
+   "text": "Home is Nagasaki.",
+   "exag": 0.5,
+   "cfg": 0.3,
+   "gap": 0.68,
+   "tempo": 1.15
+  },
+  {
+   "text": "On August ninth, he goes to work and tells his boss that one bomb destroyed a whole city.",
+   "exag": 0.5,
+   "cfg": 0.4,
+   "gap": 0.26,
+   "tempo": 1.322
+  },
+  {
+   "text": "His boss tells him he's crazy.",
+   "exag": 0.45,
+   "cfg": 0.4,
+   "gap": 0.42,
+   "tempo": 1.322
+  },
+  {
+   "text": "Then the room fills with the same white light.",
+   "exag": 0.4,
+   "cfg": 0.3,
+   "gap": 0.26,
+   "tempo": 1.219
+  },
+  {
+   "text": "Again, three kilometers away.",
+   "exag": 0.3,
+   "cfg": 0.3,
+   "gap": 0.59,
+   "tempo": 1.15
+  },
+  {
+   "text": "The heat flash travels in straight lines, like sunlight. In Hiroshima it caught him in the open. This time he's indoors, and dives under a desk.",
+   "exag": 0.45,
+   "cfg": 0.4,
+   "gap": 0.42,
+   "tempo": 1.357
+  },
+  {
+   "text": "Tens of thousands die in each city. He walks out alive, twice.",
+   "exag": 0.4,
+   "cfg": 0.3,
+   "gap": 0.59,
+   "tempo": 1.242
+  },
+  {
+   "text": "For decades, he barely spoke about it.",
+   "exag": 0.35,
+   "cfg": 0.3,
+   "gap": 0.34,
+   "tempo": 1.265
+  },
+  {
+   "text": "In his eighties, he finally told it. In 2009, Japan recognized him as a survivor of both bombs. The only one.",
+   "exag": 0.5,
+   "cfg": 0.4,
+   "gap": 0.42,
+   "tempo": 1.322
+  },
+  {
+   "text": "He died in 2010, at ninety-three.",
+   "exag": 0.3,
+   "cfg": 0.3,
+   "gap": 0.51,
+   "tempo": 1.208
+  },
+  {
+   "text": "His wish was simple: that there never be a third.",
+   "exag": 0.3,
+   "cfg": 0.3,
+   "gap": 0.68,
+   "tempo": 1.173
+  }
+ ]
+}

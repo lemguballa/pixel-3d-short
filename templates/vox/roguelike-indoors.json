@@ -1,5 +1,5 @@
 {
- "root": "D:/remotion-shorts/assets/kenney/roguelike-indoors/Tilesheets",
+ "root": "../../assets/kenney/roguelike-indoors/Tilesheets",
  "items": [
   {
    "name": "chair_front",

@@ -1,5 +1,5 @@
 {
-  "root": "D:/remotion-shorts/assets/kenney/tiny-town/Tiles",
+  "root": "../../assets/kenney/tiny-town/Tiles",
   "items": [
     { "name": "barrel",   "src": "tile_0000.png", "mode": "lathe" },
     { "name": "tree",     "src": "tile_0000.png", "mode": "inflate", "scale": 2 },

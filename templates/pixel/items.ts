@@ -1,4 +1,4 @@
-// Small items (produce, potions, tools, weapons) - the rule the user picked (2026-11-08):
+// Small items (produce, potions, tools, weapons) - the rule chosen after the scale test (2026-11-08):
 //   * resting in the world (on tables, shelves, the ground): the voxel model at TRUE size (img2vox "size" -> VoxelGrid.scale;
 //     finer voxels than the world grid, keeps shape + lighting)                                         = option A
 //   * held by a character: a pixel SPRITE at the characters' own pixel size (<name>.item.png, ink outline, moves with

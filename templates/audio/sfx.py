@@ -1,5 +1,5 @@
 # Every sound effect + ambience bed of the bridge short as a cue list timed to the picture (timeline.py), rendered
-# into one stereo SFX stem. Levels follow the user's standard mix: each EVENT has a "naive" level (LU relative to the
+# into one stereo SFX stem. Levels follow the house standard mix: each EVENT has a "naive" level (LU relative to the
 # voice stem, measured as the event's max momentary loudness) and is placed SFX_DB = -6 dB under it; ambience BEDS
 # (integrated loudness) are not reduced. Distance to the camera adds gain, a low-pass and more valley reverb.
 import math

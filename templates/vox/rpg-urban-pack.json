@@ -1,5 +1,5 @@
 {
- "root": "D:/remotion-shorts/assets/kenney/rpg-urban-pack/Tiles",
+ "root": "../../assets/kenney/rpg-urban-pack/Tiles",
  "map": {
   "#21837c": "green",
   "#38cbab": "green",

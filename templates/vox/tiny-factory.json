@@ -1,5 +1,5 @@
 {
- "root": "D:/remotion-shorts/assets/kenney/tiny-factory/Tiles",
+ "root": "../../assets/kenney/tiny-factory/Tiles",
  "items": [
   {
    "name": "crate",

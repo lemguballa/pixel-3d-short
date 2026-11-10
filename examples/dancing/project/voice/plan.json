@@ -1,0 +1,118 @@
+{
+ "ref": "ref.wav",
+ "tempo": 1.25,
+ "lines": [
+  {
+   "text": "In fifteen eighteen, hundreds of people couldn't stop dancing. Nobody knows why.",
+   "exag": 0.45,
+   "cfg": 0.35,
+   "gap": 0.56,
+   "tempo": 1.272
+  },
+  {
+   "text": "That July, in Strasbourg, Frau Troffea steps into her street and starts to dance.",
+   "exag": 0.5,
+   "cfg": 0.4,
+   "gap": 0.28,
+   "tempo": 1.346
+  },
+  {
+   "text": "No music. Her husband begs her to stop. She keeps going for days.",
+   "exag": 0.45,
+   "cfg": 0.35,
+   "gap": 0.4,
+   "tempo": 1.293
+  },
+  {
+   "text": "Within a week, more than thirty people join her.",
+   "exag": 0.6,
+   "cfg": 0.4,
+   "gap": 0.32,
+   "tempo": 1.346
+  },
+  {
+   "text": "The city's doctors blame overheated blood. Their cure? More dancing.",
+   "exag": 0.6,
+   "cfg": 0.45,
+   "gap": 0.48,
+   "tempo": 1.346
+  },
+  {
+   "text": "So the council opens guild halls, builds stages, and hires musicians.",
+   "exag": 0.6,
+   "cfg": 0.45,
+   "gap": 0.24,
+   "tempo": 1.378
+  },
+  {
+   "text": "The music only pulls more people in.",
+   "exag": 0.45,
+   "cfg": 0.35,
+   "gap": 0.48,
+   "tempo": 1.293
+  },
+  {
+   "text": "Within a month, one chronicle counts about four hundred dancers.",
+   "exag": 0.65,
+   "cfg": 0.4,
+   "gap": 0.56,
+   "tempo": 1.325
+  },
+  {
+   "text": "Some reportedly danced until they collapsed. Later accounts say some died, but the city's own records never mention a death.",
+   "exag": 0.4,
+   "cfg": 0.35,
+   "gap": 0.48,
+   "tempo": 1.219
+  },
+  {
+   "text": "So the council bans the music and sends the worst cases to Saint Vitus, a saint believed to curse people with dancing.",
+   "exag": 0.45,
+   "cfg": 0.4,
+   "gap": 0.32,
+   "tempo": 1.293
+  },
+  {
+   "text": "There, they're given red shoes and small crosses. By September, the dancing stops.",
+   "exag": 0.45,
+   "cfg": 0.35,
+   "gap": 0.56,
+   "tempo": 1.293
+  },
+  {
+   "text": "So what caused it?",
+   "exag": 0.55,
+   "cfg": 0.4,
+   "gap": 0.32,
+   "tempo": 1.325
+  },
+  {
+   "text": "Some blame ergot, a rye fungus that causes hallucinations. But it chokes blood flow to the limbs, so days of dancing seem unlikely.",
+   "exag": 0.5,
+   "cfg": 0.45,
+   "gap": 0.32,
+   "tempo": 1.378
+  },
+  {
+   "text": "Many historians blame fear: famine and disease, in a city that believed a saint could make you dance.",
+   "exag": 0.5,
+   "cfg": 0.4,
+   "gap": 0.32,
+   "tempo": 1.325
+  },
+  {
+   "text": "Fear like that can spread through a crowd like a yawn across a room.",
+   "exag": 0.55,
+   "cfg": 0.4,
+   "gap": 0.48,
+   "tempo": 1.346
+  },
+  {
+   "text": "But nobody can prove it. Five hundred years later, we still don't know why Strasbourg danced.",
+   "exag": 0.4,
+   "cfg": 0.35,
+   "gap": 0.0,
+   "tempo": 1.219
+  }
+ ]
+}

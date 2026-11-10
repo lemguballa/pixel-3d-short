@@ -1,5 +1,5 @@
 {
- "root": "D:/remotion-shorts/assets/kenney/tiny-battle/Tiles",
+ "root": "../../assets/kenney/tiny-battle/Tiles",
  "items": [
   {
    "name": "tank_grey",

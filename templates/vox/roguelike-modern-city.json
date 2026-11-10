@@ -1,5 +1,5 @@
 {
- "root": "D:/remotion-shorts/assets/kenney/roguelike-modern-city/Tiles",
+ "root": "../../assets/kenney/roguelike-modern-city/Tiles",
  "items": [
   {
    "name": "statue",

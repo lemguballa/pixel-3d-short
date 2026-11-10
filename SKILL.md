@@ -6,14 +6,21 @@ description: Make a ~55-70 s vertical story short (or a shorter clip) in the "pi
 # Pixel sprites in a voxel world: story shorts (three.js + Remotion)
 
 **This skill is self-contained.** Every `templates/...` and `references/...` path below is relative to the folder
-this SKILL.md is in (installed copy: `~/.claude/skills/pixel-3d-short/`; source repo: `G:/Lem/Projects/pixel-3d-short/`).
+this SKILL.md is in (installed copy: `~/.claude/skills/pixel-3d-short/`, or the cloned repo itself).
 It grew out of a cartoon-style sibling skill, but nothing here needs that skill: the whole pipeline (topic, script,
 voice, sound, render, QA, delivery) is in "Pipeline" below.
 
 **Setup on a new machine** (once; details in README.md): Node 20+, Python 3.11+ with `numpy scipy pillow soundfile
 faster-whisper`, ffmpeg on PATH, Google Chrome, and a Chatterbox venv (`D:/venvs/chatterbox`, see step 3). Then
 `node templates/scripts/setup_project.mjs D:/remotion-shorts` creates the Remotion project, installs the pinned npm
-packages and copies the scripts into `D:/remotion-shorts/scripts/`. Re-run it after changing a script in the skill.
+packages, copies the scripts into `D:/remotion-shorts/scripts/` and installs the bundled assets (Kenney source packs ->
+`assets/kenney/`, the converted voxel library -> `public/pixel/vox/`, held-item sprites -> `public/pixel/items/`).
+Re-run it after changing a script in the skill.
+
+**Paths:** `D:/remotion-shorts` is only the example location of the Remotion project used throughout this file (it
+keeps renders off a full system drive). Any folder works: pass it to `setup_project.mjs` and read `D:/remotion-shorts`
+below as "your project folder". Scripts in the project find the project root from their own location (override with
+the `REMOTION_PROJECT` environment variable).
 
 Status (2026-11-08): **ready for production; first full-length short in progress.** Locked look: voxel world +
 pixel-sprite characters (see LOCKED LOOK). Proven end to end on the 10 s clip "Why is the ocean salty?"
@@ -24,9 +31,12 @@ are NOT used by the pixel pipeline; ignore them (lights.ts and cardshade.ts are 
 
 - Code: `src/videos/<name>/` of the Remotion project `D:/remotion-shorts` (copy `templates/pixel/` there).
 - Script, voice and sound: `D:/remotion-shorts/projects/<name>-short/`. Keep every project file on D:, never in the home folder on C:.
-- Style research: `references/` (empty until the reference pass in "Building the look" is done).
+- Style research: `references/`: `STYLE_BIBLE.md`, `ours/` (engine tests), `shorts/<name>/` (stills sheets and the
+  final 1 fps overview of the three finished shorts: what the locked look looks like in production).
+- Finished shorts as working examples: `examples/<name>/` (yamaguchi, emu, dancing; README there).
+- Bundled assets: `assets/` (Kenney CC0 source packs, the converted voxel library, the Voxel Desert Town pack; README there).
 
-User rules:
+House rules:
 - No captions or labels in the video.
 - English only.
 - Voice: one narrator, ~3.1 words/s, performed with emotion that fits each beat (step 3).
@@ -37,15 +47,14 @@ User rules:
 - Opus max verifies every check. Save after every step. "Just do it" once the script is approved.
 - Reference material is private study material. Never upload, publish or send it, never copy its sprites, tiles,
   characters, maps or shots, and never name the games/channels it came from in a voice-over or description.
-  Every sprite and tile is OUR OWN (drawn in code from `palette.ts`, or drawn by the user).
+  Every sprite and tile is OUR OWN (drawn in code from `palette.ts`, or drawn by hand for the project).
+  (The bundled assets in `assets/` are licensed for reuse; see `assets/README.md`.)
 
-## REFERENCE SHORT: "The Emu War" (user decision, 2026-11-08)
-The user liked the Emu War output and made it the basis for every short going forward. Its source
-(`src/videos/emu/`, `projects/emu-short/`) lives in the Remotion project on the machine that made it, NOT in this
-repo. If `D:/remotion-shorts/src/videos/emu/` exists, copy from it; otherwise build from `templates/starter/` (the
-salty clip, complete) plus the emu kits that ARE in the repo (`templates/pixel/outback.ts`, `emusprite.ts`) and
-follow the structure described here and in "Second full-length short" below. Render with
-`templates/scripts/render_short.sh` (it replaces emu_render.sh).
+## REFERENCE SHORT: "The Emu War" (style decision, 2026-11-08)
+The Emu War is the benchmark for every short going forward. Its full source is in this repo:
+`examples/emu/` (scene code, sandbox entry, SCRIPT.md, NOTES.md, voice plan + word timings, audio script; see
+`examples/README.md` for where each part goes in the Remotion project). Stills sheets and the final overview:
+`references/shorts/emu/`. Render with `templates/scripts/render_short.sh` (it replaces the old emu_render.sh).
 - Copy its structure: one World class, sets far apart, word-anchored SHOTS, `facingFor()`, actor pools, light
   presets; a project folder with SCRIPT.md (sources + feeling + picture per line), voice/plan.json, make_timing.py,
   audio/<name>_audio.py, NOTES.md.
@@ -200,7 +209,8 @@ engine's `shade/lights/lensblur/grade/cardshade` files, not story/world/cast.
   `npx esbuild <skill>/templates/scripts/sprite_sheet.ts --bundle --platform=node --outfile=<tmp>/sheet.cjs && node <tmp>/sheet.cjs <tmp>/sheet.rgba && python <skill>/templates/scripts/sprite_sheet.py <tmp>/sheet.rgba <tmp>/sheet.png 4`
 
 ## Voxel world (desert town style, reference 1)
-The user's first reference (references/STYLE_BIBLE.md, "Voxel Desert Town") is VOXEL art. The world is built from cubes
+The first style reference (references/STYLE_BIBLE.md, "Voxel Desert Town"; the original pack is bundled in
+`assets/voxel-desert-town/`, CC BY-ND 4.0, credit Max Parata) is VOXEL art. The world is built from cubes
 and the characters stay pixel sprites, so the frame stays "2D characters in a 3D world".
 - `voxel.ts`: `VoxelGrid(w, h, d)` with `set/box/paint/lamp`; `geometry()` emits exposed faces only, flat normals,
   per-corner AO (0.5/0.68/0.84/1) and ±3.5 % per-voxel tone jitter baked into vertex colours; `lampMesh()` = HDR
@@ -218,42 +228,42 @@ and the characters stay pixel sprites, so the frame stays "2D characters in a 3D
   characters out of prop footprints (a trader placed at the stall centre stood inside the counter): stand them behind
   the counter (trader) or in front (customer). Camera along the street, not across the roofs.
 
-## LOCKED LOOK (user decision, 2026-11-07)
-The user likes the DesertTest look and wants it kept: **voxel world (desert.ts style, baked AO, warm adobe/dark
+## LOCKED LOOK (style decision, 2026-11-07)
+The DesertTest look is the locked house style: **voxel world (desert.ts style, baked AO, warm adobe/dark
 wood/cloth palette) + 2D pixel-sprite characters + warm sun shadows + tilt-shift + lamp bloom.** New assets must be
 brought INTO this look (voxels, our palette). Never place flat 2D tiles or foreign 3D models in a shot as they are.
 
 ## DON'T REPEAT: checklist before every final render (mistakes made so far, 2026-11-08)
 Run through this on the 1 fps overview of the render (`ffmpeg -i video.mp4 -vf "fps=1,scale=180:320,tile=12x6:padding=4" -frames:v 1 overview.jpg`)
-and on a half-res still of every shot. Most of these were found by the user, not by short_qa.py.
+and on a half-res still of every shot. Most of these were found in review, not by short_qa.py.
 
 **Sets and set dressing**
-- [ ] **No plain sets.** A town is never one flat ground plane with rows of identical houses (user, Yamaguchi 0:04: "too
+- [ ] **No plain sets.** A town is never one flat ground plane with rows of identical houses (review, Yamaguchi 0:04: "too
       plain, the yellowish ground"). Layer the ground: base earth + streets (gravel) + cross streets + garden plots
       (dark green) + water with an embankment; use 8+ building variants (wall type, roof colour, storeys, shop
       fronts); add trees, fences, lanterns. Judge the establishing shot: it must look lived-in.
 - [ ] **Period and place.** Every building and prop belongs to the time and place. A single building in another style
-      reads as an error (user: the lone concrete office block among 1945 wooden houses "looks modern"). If the story
+      reads as an error (review: the lone concrete office block among 1945 wooden houses "looks modern"). If the story
       needs it, give it company (other masonry, a yard) or pick a period form (`warehouse()` in japan.ts).
 - [ ] **Plausible placement of events.** Big events happen where they really happened and where they physically can:
-      the Nagasaki cloud was placed in the bay to fit an iso frame (user: "is the mushroom cloud supposed to be in
+      the Nagasaki cloud was placed in the bay to fit an iso frame (review: "is the mushroom cloud supposed to be in
       the water?"); the bomb burst over land (Urakami valley). Move the CAMERA to get the event in frame, never the
       event to an implausible spot. Re-check history for where it happened.
 - [ ] **True scale.** Build props at real size against the 0.09 m grid and a 1.7 m sprite (paper cranes were 1 m).
 - [ ] **Textures read as the real thing at the shot's scale.** Stripes of water across green read as glitched
-      graphics, not rice paddies (user, Yamaguchi 0:26). Draw the real structure: paddy PLOTS (earth banks around
+      graphics, not rice paddies (review, Yamaguchi 0:26). Draw the real structure: paddy PLOTS (earth banks around
       each plot, rice rows, some plots flooded), set the tile repeat so one plot is a believable size (~6 m).
 - [ ] **Ground planes never cover another surface.** Layer surfaces with small y offsets (0.01-0.02 m). Twice a big
       plane hid water: the town dirt covered the Hiroshima river, the railway paddies covered Nagasaki's bay.
 
 **Colour**
 - [ ] **No neon greens.** Large ground areas use ramp steps 1-2 only; the brightest steps (grass[3], water[3+]) are for
-      small highlights. Neon grass happened twice (PixelTest street, the railway paddies at Yamaguchi 0:26; the user
-      approved the darker Nagasaki grass at 0:41: grass[1-2]). Compare every big surface against an approved shot.
+      small highlights. Neon grass happened twice (PixelTest street, the railway paddies at Yamaguchi 0:26; the darker
+      Nagasaki grass was approved at 0:41: grass[1-2]). Compare every big surface against an approved shot.
 
 **Rendering stability**
 - [ ] **No depth flicker (z-fighting).** Far cameras (iso at 150-330 m) with a 0.1 m near plane lose depth precision:
-      layered ground planes 1-2 cm apart flickered (user: Yamaguchi 0:04-0:11 "flickering", 0:38-0:41 "the shader is
+      layered ground planes 1-2 cm apart flickered (review: Yamaguchi 0:04-0:11 "flickering", 0:38-0:41 "the shader is
       not consistent"). Set `cam.near` per shot (iso: ~0.55 x the camera distance; tiny close-ups: 0.02) and keep
       stacked planes >= 2-5 cm apart. Watch every iso shot in motion, not only as a still.
 - [ ] **No shimmer from per-voxel noise at a distance.** Random per-voxel colours (the mushroom cloud) shimmer when
@@ -275,14 +285,14 @@ and on a half-res still of every shot. Most of these were found by the user, not
       boss); the important background element is not blocked (new houses hid the Hiroshima cloud: aim down the
       street).
 - [ ] **Camera moves end on the subject.** A reveal tilt goes from just below the subject up until the subject is
-      centred, then follows it; it never overshoots or tilts into empty sky (user, Yamaguchi 0:14 bomber pan). Aim the
+      centred, then follows it; it never overshoots or tilts into empty sky (review, Yamaguchi 0:14 bomber pan). Aim the
       look target AT the subject (`lerp(start, subjectPos, ease(...))`). Nobody stands in front of the lens at the
       start of a shot (his back filled the bomber shot).
 - [ ] **Actions read physically, in the right order and visibly.** "Throws him down" was a figure already lying that
-      then rotated up, so it read as being lifted (user, 0:20). Show the cause-effect order: standing -> falling
+      then rotated up, so it read as being lifted (review, 0:20). Show the cause-effect order: standing -> falling
       (accelerating) -> still on the ground. Time it AFTER any flash/white-out clears (a fall under a 16-frame white
       fade is invisible).
-- [ ] **Every insert / b-roll carries story meaning.** An empty chair said nothing (user, 1:04). Use a callback
+- [ ] **Every insert / b-roll carries story meaning.** An empty chair said nothing (review, 1:04). Use a callback
       object the story set up (his hanko, the stamp he went back for, with his glasses on his desk), a document, a
       place. Ask: why THIS object on THIS line?
 - [ ] **Moving a prop for one shot? Re-check every shot that sees that set.** Moving the lamp to clear the hanko
@@ -293,11 +303,11 @@ and on a half-res still of every shot. Most of these were found by the user, not
 - [ ] No static holds over ~1.5 s (every shot creeps); no mirror-flip "head shakes" (they read as jitter).
 - [ ] Never an all-isometric short (dead space); eye-level for people and feelings, iso for space and process.
 
-**Versions (user request)**
+**Versions (always)**
 - [ ] Before every re-render, archive the current render in `out/<name>/versions/vN_<label>/` (full video + 1 fps
       overview) and log what changed in `versions/README.md`, so every round can be compared. (The first two
       Yamaguchi renders were overwritten; only their overviews survived.)
-- [ ] After a user review, list every point with its cause and fix in NOTES.md and add the lesson here.
+- [ ] After a review, list every point with its cause and fix in NOTES.md and add the lesson here.
 
 **Voice and sound**
 - [ ] Spell out years and numbers in plan.json ("nineteen forty-five"): Chatterbox dropped "1945" in every take.
@@ -313,8 +323,8 @@ and on a half-res still of every shot. Most of these were found by the user, not
 - [ ] `scene.fog` may be null on the first update: create it where it is first set.
 
 ## Cozy interior look (style study 2, 2026-11-08)
-The user liked the "Interior Voxel Pack" styling (STYLE_BIBLE.md, Reference 2: study only, paid asset). Our own
-version:
+Style study 2 is the "Interior Voxel Pack" look: a warm, dense cutaway room (STYLE_BIBLE.md, Reference 2: study
+only, paid asset, not bundled). Our own version:
 - `interior.ts`: `room()` (cutaway shell: plank floor, cream wallpaper with sparse cross-stitch diamonds, raised
   skirting + crown), `rug()` (diamond-motif textile), `loftBed()` (patterned deck = hero surface), `ladder()`,
   `bookshelf()`, `cubbies()`, `wallShelf()`, `drawers()`, `sofa()`, `roundTable()`, `lamp()` (glowing core),
@@ -332,9 +342,9 @@ version:
 - Bug that cost a render: a new `geometry()` parameter named `ao` was shadowed by the local per-face `ao` array, so
   every vertex colour came out NaN (the scene went black except shadows). Parameter is now `aoK`.
 
-## Camera: eye-level vs isometric (user decision, 2026-11-08)
+## Camera: eye-level vs isometric (style decision, 2026-11-08)
 Both views are in the kit (`templates/pixel/cams.ts`: `eyeView()`, `isoView()`); **Claude picks per shot**, so a short
-switches between them where the beat calls for it. Not everything isometric: the user found an all-iso cut leaves
+switches between them where the beat calls for it. Not everything isometric: an all-iso cut leaves
 dead space and loses the emotion; an all-eye-level cut hides the layout. Default to eye-level; use iso as a tool.
 - **Isometric** (fixed diagonal ~35 deg down, fov ~14, near-orthographic) when the beat is about SPACE or a SYSTEM:
   showing where things are (establishing a town, a route, a coastline), a process travelling across the map (rain on
@@ -360,7 +370,7 @@ dead space and loses the emotion; an all-eye-level cut hides the layout. Default
   (`out/salty/salty_mix_full.mp4`; `salty_compare_3way.mp4` = eye-level | mix | iso).
 
 ## First clip: "Why is the ocean salty?" (10 s, 2026-11-08)
-Code `D:/remotion-shorts/src/videos/salty/` (SaltyShort, entry `src/sandboxes/salty/index.tsx`), project folder
+Source in this repo: `templates/starter/`. Installed: code `D:/remotion-shorts/src/videos/salty/` (SaltyShort, entry `src/sandboxes/salty/index.tsx`), project folder
 `D:/remotion-shorts/projects/salty-short/` (SCRIPT.md, voice/, audio/salty_audio.py, make_timing.py, NOTES.md),
 outputs `out/salty/` (salty_no_voice.mp4, salty_voice.wav, salty_full.mp4). Use it as the template for the next one.
 - Cameras: see "Camera: eye-level vs isometric" (an isometric A/B of this clip is `SaltyIso`, side by side in
@@ -375,7 +385,8 @@ outputs `out/salty/` (salty_no_voice.mp4, salty_voice.wav, salty_full.mp4). Use 
   next to the lens, mist reading as clouds, empty grass in the lower half of low beach shots (lower the camera).
 
 ## First full-length short: "The Man Who Survived Both Atomic Bombs" (72 s, 2026-11-08)
-Code `D:/remotion-shorts/src/videos/yamaguchi/` (YamaguchiShort, entry `src/sandboxes/yamaguchi/index.tsx`), project
+Source in this repo: `examples/yamaguchi/`; sheets `references/shorts/yamaguchi/`. Installed: code
+`D:/remotion-shorts/src/videos/yamaguchi/` (YamaguchiShort, entry `src/sandboxes/yamaguchi/index.tsx`), project
 `D:/remotion-shorts/projects/yamaguchi-short/` (SCRIPT.md with sources, voice/, make_timing.py, audio/yamaguchi_audio.py,
 NOTES.md). Use it as the model for a multi-location short (salty is the model for a one-location clip).
 - **Multi-set world:** each location is a set at its own origin far from the others (fog hides them); one World
@@ -386,7 +397,7 @@ NOTES.md). Use it as the model for a multi-location short (salty is the model fo
 - New kit `templates/pixel/japan.ts` (1940s Japan): `jhouse()` town houses with kawara roofs, `officeBlock()`,
   `shipHull()` + `gantryCrane()` (place at scale 2), `trackSegment()`, `locomotive()`, `carriage()` (open windows a
   sprite can sit behind), `officeDesk()`, `chair()`, `fileCabinet()`, `tatami()`, `shoji()`, `certificate()`,
-  `paperCrane()`, `mushroomCloud()` (place at scale 7-30 with a fog:false material). After the user's review: `jhouse()` options
+  `paperCrane()`, `mushroomCloud()` (place at scale 7-30 with a fog:false material). After review: `jhouse()` options
   `walls: "board"` and `roof: "slate" | "stone" | "dwood"` (variety), `warehouse()` (period dockside building instead of
   `officeBlock()`, which reads modern on its own), `fence()`, `stoneLantern()`; small personal objects at true size (scale ~0.05): `hanko()`, `inkPad()`,
   `glassesProp()`. Sprite Look options added:
@@ -409,9 +420,10 @@ NOTES.md). Use it as the model for a multi-location short (salty is the model fo
   - Chatterbox reads ~2.5 words/s at plan tempo 1.15: expect to apply ~1.3x at pick time for ~3 words/s.
 
 ## Second full-length short: "The Emu War" (71 s, 2026-11-08)
-Code `D:/remotion-shorts/src/videos/emu/` (EmuShort, entry `src/sandboxes/emu/index.tsx`), project
+Source in this repo: `examples/emu/`; sheets `references/shorts/emu/`. Installed: code
+`D:/remotion-shorts/src/videos/emu/` (EmuShort, entry `src/sandboxes/emu/index.tsx`), project
 `D:/remotion-shorts/projects/emu-short/` (SCRIPT.md with sources, voice/, make_timing.py, audio/emu_audio.py, NOTES.md),
-render `scripts/emu_render.sh`. Comedy (deadpan): the model for a funny short with animals.
+render with `render_short.sh`. Comedy (deadpan): the model for a funny short with animals.
 - New kit `templates/pixel/outback.ts` (1930s Western Australian wheat belt): `farmhouse()` (weatherboard, verandah,
   corrugated-iron hip roof), `waterTank()`, `windTower()` + `windFan()` (spin the fan; hub `WIND_HUB`), `wireFence()`,
   `gumTree()` (scale 2), `wheatPatch()` (voxel wheat, 10 m patches, share geometry by cloning), `armyTruck()`,
@@ -427,9 +439,10 @@ render `scripts/emu_render.sh`. Comedy (deadpan): the model for a funny short wi
   ~9.5 rounds/s, 1930s four-cylinder, the emus' real low drumming call).
 
 ## Third full-length short: "The Dancing Plague of 1518" (72 s, 2026-11-09)
-Code `D:/remotion-shorts/src/videos/dancing/` (DancingShort, entry `src/sandboxes/dancing/index.tsx`), project
+Source in this repo: `examples/dancing/`; sheets `references/shorts/dancing/`. Installed: code
+`D:/remotion-shorts/src/videos/dancing/` (DancingShort, entry `src/sandboxes/dancing/index.tsx`), project
 `D:/remotion-shorts/projects/dancing-short/` (SCRIPT.md with sources, voice/, make_timing.py, shot_frames.py,
-sheet.sh, audio/dancing_audio.py, NOTES.md), render `scripts/dancing_render.sh`. Eerie history with a crowd: the model
+sheet.sh, audio/dancing_audio.py, NOTES.md), render with `render_short.sh`. Eerie history with a crowd: the model
 for a European old-town short and for crowds that do something (dance).
 - New kit `templates/pixel/strasbourg.ts` (late-medieval Alsace): `fachwerk()` gable-front half-timbered house
   (jetties, braces, St Andrew's crosses, leaded windows, dormer eyes, shop with a deep recess; returns a `lit` lamp
@@ -449,12 +462,15 @@ for a European old-town short and for crowds that do something (dance).
   for the ban). Full render ~6 min (2 chunks).
 
 ## 2D assets -> voxels (Kenney packs and other 2D references)
-The user supplies 2D packs (Kenney tiny-battle, tiny-ski, tiny-dungeon, rpg-urban, mini-dungeon, tiny-city,
+The 2D packs used so far are bundled in `assets/kenney/` (Kenney tiny-battle, tiny-ski, tiny-dungeon, rpg-urban, mini-dungeon, tiny-city,
 tiny-factory, tiny-farm, desert-shooter, tiny-town, roguelike-modern-city, roguelike-indoors). They are REFERENCES:
 what ends up on screen is always a voxel model in our palette. (Kenney is CC0, so converting is allowed; credit optional.)
-kenney.nl blocks scripted downloads: the user downloads and unzips each pack to
-`D:/remotion-shorts/assets/kenney/<pack>/`. That folder is outside `public/`, so bundles do not copy it.
-1. **Index** a pack: `python templates/scripts/img2vox.py index D:/remotion-shorts/assets/kenney/<pack> <tmp>/<pack>_index.png`
+The packs ship in this repo as their original zips (`assets/kenney/<pack>.zip`, each with Kenney's License.txt);
+`python assets/unpack.py` (run by `setup_project.mjs`) unzips them to `assets/kenney/<pack>/`, and setup also copies them to `D:/remotion-shorts/assets/kenney/<pack>/` (outside `public/`, so bundles do not copy them). The
+manifests in `templates/vox/` point at the repo copy (`"root": "../../assets/kenney/..."`, relative to the manifest).
+A NEW pack: kenney.nl blocks scripted downloads, so download it by hand, save it as `assets/kenney/<pack>.zip`, run
+`python assets/unpack.py` and convert it.
+1. **Index** a pack: `python templates/scripts/img2vox.py index assets/kenney/<pack> <tmp>/<pack>_index.png`
    (numbered contact sheet of every single tile; packed sheets are skipped).
 2. **Choose and assign modes** in a manifest `templates/vox/<pack>.json` (format: `templates/vox/_example.json`):
    - `inflate`: side-view things (trees, bushes, cacti, crates seen from the front, vehicles, rocks). Depth grows
@@ -464,7 +480,8 @@ kenney.nl blocks scripted downloads: the user downloads and unzips each pack to
    - `floor`: top-down tiles (roads, floors, rugs, farmland). Use `relief 1-2` to raise bright pixels.
    - Top-down 3/4 BUILDINGS from these packs do not convert well: use them as layout and colour references and build
      the building with `desert.ts`-style builders (add new builders per theme: farm, dungeon, city).
-3. **Convert:** `python templates/scripts/img2vox.py batch templates/vox/<pack>.json D:/remotion-shorts/public/pixel/vox/<pack>`.
+3. **Convert:** `python templates/scripts/img2vox.py batch templates/vox/<pack>.json D:/remotion-shorts/public/pixel/vox/<pack>`
+   (copy the result into `assets/vox/<pack>/` too, so the repo keeps the library).
    This writes `<name>.json` plus a `<name>.png` isometric preview and `_sheet.png`. Check the sheet before rendering.
    - Colours snap to `palette.ts` (Lab distance, lightness weighted 0.6). Use `--keep-colors` / `"keep": true` only for
      a deliberate exception. If a pack's colour never maps well, add a ramp to palette.ts; don't keep its colours.
@@ -481,14 +498,15 @@ kenney.nl blocks scripted downloads: the user downloads and unzips each pack to
    plus delayRender (DesertTest.tsx `useConverted`), then `VoxelGrid` -> `place()` / `stamp()` into bigger grids.
    - Loading inside the canvas rendered BLANK stills: Remotion screenshotted before the scene redrew.
    - Scale: 1 source pixel = 1 voxel = 0.09 m. A 16 px Kenney tile is 1.44 m at `scale 1`; use `scale 2` for trees and big props.
-- **Converted library (2026-11-08): 309 models, 12 packs**, manifests in `templates/vox/<pack>.json`, models in
-  `D:/remotion-shorts/public/pixel/vox/<pack>/`, list in `public/pixel/vox/index.json` (written by every batch run).
+- **Converted library (2026-11-08): 309 models, 12 packs, bundled in `assets/vox/<pack>/`** (no conversion needed after
+  cloning: `setup_project.mjs` copies it to `D:/remotion-shorts/public/pixel/vox/`), manifests in
+  `templates/vox/<pack>.json`, list in `public/pixel/vox/index.json` (written by every batch run).
   desert-shooter 19, tiny-town 18, mini-dungeon 28, tiny-dungeon 22, tiny-farm 38, tiny-city 17, tiny-factory 22,
   tiny-battle 19, tiny-ski 18, rpg-urban 38, roguelike-modern-city 51, roguelike-indoors 19. Index sheets of the
-  source packs: `D:/remotion-shorts/out/kenney/idx_*.png` / `props_*.png` (props-only pages for the big packs).
+  source packs: `references/kenney-index/idx_*.png` / `props_*.png` (props-only pages for the big packs).
 - **Check a pack in the engine:** `VoxGallery.tsx` (sandbox `src/sandboxes/voxgallery`, comp `VoxGallery`, inputProps
   `{"pack": "tiny-farm"}`) lays every model out on sand in the real lighting with a villager for scale. Stills:
-  `D:/remotion-shorts/out/kenney/gallery/<pack>_0.jpg`.
+  `references/ours/gallery/<pack>_0.jpg`.
 - **3D packs (mini-dungeon):** `mode: "mesh"` voxelizes a textured .obj (colormap texture), `res` = voxels per model
   unit (default 24: a Kenney tile = 2.16 m, wall 2.4 m, barrel 1 m). Characters skipped: our people are sprites.
 - **Per-pack fixes that were needed:** teal plants (desert-shooter, rpg-urban) and pale-blue snow (tiny-ski) need `"map"`
@@ -498,7 +516,7 @@ kenney.nl blocks scripted downloads: the user downloads and unzips each pack to
 - **What does NOT convert (dropped or reference-only):** top-down vehicles and furniture (tiny-city cars, rpg-urban
   front-view car/bus/truck, indoor beds and tables): they come out as slabs. Build those with builders like desert.ts.
   Animals and people: never voxels, they are pixel sprites.
-- **SMALL ITEMS RULE (user's choice, 2026-11-08; comparison: `references/ours/ours_item_scale_compare.jpg`, result:
+- **SMALL ITEMS RULE (chosen 2026-11-08 after a side-by-side test; comparison: `references/ours/ours_item_scale_compare.jpg`, result:
   `ours_item_rule_mix.jpg`):** give small things a true `"size"` (m, long side) in the manifest.
   - Resting in the world (tables, shelves, ground): the voxel model at true size (JSON `"s"` -> `VoxelGrid.scale`,
     applied by `grid.object()`; finer voxels than the world, keeps shape and lighting).
@@ -519,7 +537,7 @@ kenney.nl blocks scripted downloads: the user downloads and unzips each pack to
 
 ## Building the look (do this before the first real short)
 The earlier cartoon look reached its scores because it was measured against references first. Do the same here:
-1. **Collect references** (user's choice; private study only): 20-40 stills of the pixel-in-3D look the user likes,
+1. **Collect references** (private study only): 20-40 stills of the pixel-in-3D look you are aiming for,
    into `references/frames/`, and contact sheets into `references/sheets/` (`sbs_sheet.py` makes side-by-sides).
 2. **Measure** with one agent per topic, numbers not adjectives, into `references/reports/`: `sprites.md` (sprite
    height in sprite px, outline colour/width, head:body ratio, shading direction, frame rates), `palette.md` (colour

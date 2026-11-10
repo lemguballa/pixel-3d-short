@@ -22,10 +22,14 @@ the starter clip in `templates/starter/` goes from script to the three delivery 
 | `templates/pixel/cams.ts` | The two camera grammars, `eyeView()` and `isoView()`; Claude switches between them per shot (rules in SKILL.md) |
 | `templates/pixel/japan.ts` | 1940s Japan voxel kit: town houses, office block, shipyard, railway + train, office/home props, paper crane, mushroom cloud |
 | `templates/starter/` | **Start here for a new short**: the finished salty clip (scene, timing, voice plan, sound script, notes) |
-| `references/` | Empty skeleton for the pixel style study, plus `ours/` with the first proof-of-concept renders |
+| `examples/` | Full source of the three finished shorts (Emu War = the reference short, Yamaguchi, Dancing Plague) |
+| `assets/` | Everything needed, bundled: the 12 Kenney source packs (CC0, as zips; `assets/unpack.py` unzips them), the converted voxel library (309 models), held-item sprites, and the Voxel Desert Town reference pack (CC BY-ND, credit in `assets/voxel-desert-town/CREDITS.md`) |
+| `references/` | `STYLE_BIBLE.md`, `shorts/` (stills sheets + final overviews of the three shorts), `ours/` (engine tests, pack galleries), `kenney-index/` (numbered tile sheets of every pack) |
 
 ## Install
-Tested on Windows 11 with an NVIDIA GPU (8 GB). Keep the big folders on a drive with space (D: below).
+Tested on Windows 11 with an NVIDIA GPU (8 GB). Keep the big folders on a drive with space. The paths below
+(`D:/remotion-shorts`, `D:/venvs/chatterbox`, `D:/hf-cache`) are examples: use any folders, and read them that way in
+SKILL.md too.
 
 1. **Skill:** copy this folder to `~/.claude/skills/pixel-3d-short/` (leave out `.git`).
 2. **Tools:** Node 20+, Python 3.11+, Google Chrome (renders use it with `--gl=angle`), and ffmpeg on PATH
@@ -40,13 +44,16 @@ Tested on Windows 11 with an NVIDIA GPU (8 GB). Keep the big folders on a drive 
    ```
    (`HF_HOME` keeps the model weights, several GB, off C:. No NVIDIA GPU: install torch without the cu124 index; it runs on CPU, slowly.)
 5. **Remotion project:** `node templates/scripts/setup_project.mjs D:/remotion-shorts`. It creates the folders,
-   installs the pinned Remotion / three.js / `@react-three/postprocessing` 3.0.4 packages and copies the scripts.
-6. **Optional, Kenney models:** download the CC0 packs from kenney.nl to `D:/remotion-shorts/assets/kenney/<pack>/`
-   and convert them (SKILL.md, "2D assets -> voxels"). Without them, scenes skip those props (e.g. no trees in the starter).
+   installs the pinned Remotion / three.js / `@react-three/postprocessing` 3.0.4 packages, copies the scripts and
+   installs the bundled assets (Kenney packs, the converted voxel library, item sprites).
+6. **Assets:** nothing to download. The Kenney packs and their voxel conversions ship in `assets/` and step 5
+   installs them; to add a new pack see `assets/README.md`.
 7. In Claude Code, say: *"Use the pixel short skill and make a short about …"*.
 
 **Check the install** with the starter clip: follow `templates/starter/README.md`, then
 `bash scripts/render_short.sh salty SaltyShort src/sandboxes/salty/index.tsx` from `D:/remotion-shorts`.
 
 ## License
-The code and docs are MIT (see `LICENSE`).
+The code and docs are MIT (see `LICENSE`). Bundled third-party assets keep their own licenses: Kenney packs CC0
+(`assets/kenney/*/License.txt`), Voxel Desert Town by Max Parata CC BY-ND 4.0 (`assets/voxel-desert-town/CREDITS.md`).
+See `assets/README.md`.

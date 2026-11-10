@@ -1,4 +1,4 @@
-// The two camera grammars of the pixel shorts (user decision 2026-11-08: mix them, Claude picks per beat; see
+// The two camera grammars of the pixel shorts (style decision 2026-11-08: mix them, Claude picks per beat; see
 // SKILL.md "Camera: eye-level vs isometric"). Both return { pos, look, fov, focus } like every CAM in story.ts, so a
 // shot list can switch view per shot. Proven A/B: projects/salty-short (SaltyShort = eye-level, SaltyIso = iso).
 import * as THREE from "three";
