@@ -7,4 +7,4 @@ for z in sorted(glob.glob(os.path.join(here, "*.zip"))):
     if os.path.isdir(d):
         continue
     zipfile.ZipFile(z).extractall(d)
-    print("unpacked", os.path.relpath(d))
+    print("unpacked", "assets/kenney/" + os.path.basename(d))  # relpath() fails when cwd is on another drive
