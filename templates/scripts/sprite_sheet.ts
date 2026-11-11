@@ -4,11 +4,23 @@
 import fs from "node:fs";
 import { PixelPen, drawChar, SPR_W, SPR_H, VILLAGER, GUARD, MERCHANT, KIDLOOK, LADY, villager, Look, Pose, Expr } from "../pixel/sprite";
 
+// usage: ... node <tmp>.cjs <out.rgba> [motion]   ("motion" = the motion sheet: 8-frame walk, run, three-quarter,
+// crouch/stretch, arm in-betweens, sit, breath, nod, gaze; see SKILL.md "Character motion")
 const looks: Look[] = [VILLAGER, GUARD, MERCHANT, KIDLOOK, LADY, villager(7), villager(12)];
 const poses: Pose[] = [];
-for (const facing of ["front", "side", "back"] as const) for (let f = -1; f < 4; f++) poses.push({ facing, frame: f, mirror: false });
-for (const expr of ["happy", "talk", "shock", "sad", "angry", "smug"] as Expr[]) poses.push({ facing: "front", frame: -1, expr });
-poses.push({ facing: "front", frame: -1, blink: 1 }, { facing: "front", frame: -1, arm: "up" }, { facing: "side", frame: 0, mirror: true });
+if (process.argv[3] === "motion") {
+  for (let f = 0; f < 8; f++) poses.push({ facing: "side", frame: f, steps: 8 });
+  for (let f = 0; f < 8; f++) poses.push({ facing: "side", frame: f, steps: 8, run: true });
+  for (let f = 0; f < 8; f += 2) poses.push({ facing: "front", frame: f, steps: 8 });
+  poses.push({ facing: "front", frame: -1 }, { facing: "three", frame: -1 }, { facing: "side", frame: -1 }, { facing: "three", frame: -1, mirror: true }, { facing: "three", frame: 2, steps: 8 });
+  for (const c of [-1, 1, 2, 3]) poses.push({ facing: "side", frame: -1, crouch: c });
+  poses.push({ facing: "front", frame: -1, crouch: 2 }, { facing: "front", frame: -1, arm: "mid" }, { facing: "front", frame: -1, arm: "midBoth" }, { facing: "side", frame: -1, arm: "mid" });
+  poses.push({ facing: "side", frame: -1, sit: true }, { facing: "front", frame: -1, sit: true }, { facing: "front", frame: -1, breath: 1 }, { facing: "front", frame: -1, nod: 1, expr: "sad" }, { facing: "front", frame: -1, gaze: -1 }, { facing: "front", frame: -1, gaze: 1 });
+} else {
+  for (const facing of ["front", "side", "back"] as const) for (let f = -1; f < 4; f++) poses.push({ facing, frame: f, mirror: false });
+  for (const expr of ["happy", "talk", "shock", "sad", "angry", "smug"] as Expr[]) poses.push({ facing: "front", frame: -1, expr });
+  poses.push({ facing: "front", frame: -1, blink: 1 }, { facing: "front", frame: -1, arm: "up" }, { facing: "side", frame: 0, mirror: true });
+}
 const W = poses.length * (SPR_W + 2), H = looks.length * (SPR_H + 2);
 const out = new Uint8ClampedArray(W * H * 4);
 looks.forEach((L, j) => poses.forEach((P, i) => {

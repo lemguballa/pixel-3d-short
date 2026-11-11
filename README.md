@@ -23,7 +23,8 @@ the starter clip in `templates/starter/` goes from script to the three delivery 
 | `templates/pixel/scatter.ts` | Ground dressing: rocks, grass tufts, flowers, ferns, twigs, shrubs, reeds, in biome kits, instanced |
 | `templates/pixel/tropics.ts` + `TropicsKit.tsx` | Philippines 1944-74 kit (Onoda): coconut palm, banana, bamboo, rainforest tree, lean-to, nipa hut, campfire, boat, planes, tent, loudspeaker, Philippine flag, ceremony wall; kit sheet next to approved pieces |
 | `templates/pixel/siberia.ts` + `deersprite.ts` | Siberia 1908 kit (Tunguska): conifers, fallen trunks, stripped poles, log izba, chum, jetty, observatory, reindeer |
-| `templates/pixel/cams.ts` | The two camera grammars, `eyeView()` and `isoView()`; Claude switches between them per shot (rules in SKILL.md) |
+| `templates/pixel/cams.ts` | The two camera grammars, `eyeView()` and `isoView()`, plus the camera-move library (arc, path, crane, dolly zoom, whip, handheld...); Claude picks per shot within a restraint budget (rules in SKILL.md) |
+| `templates/pixel/motion.ts` | Character timing: stride-locked eased walks, three-quarter turns, anticipation and settle, jumps, falls, idle breathing, talking |
 | `templates/pixel/japan.ts` | 1940s Japan voxel kit: town houses, office block, shipyard, railway + train, office/home props, paper crane, mushroom cloud |
 | `templates/starter/` | **Start here for a new short**: the finished salty clip (scene, timing, voice plan, sound script, notes) |
 | `examples/` | Full source of the three finished shorts (Emu War = the reference short, Yamaguchi, Dancing Plague) |

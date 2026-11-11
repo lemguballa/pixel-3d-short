@@ -92,6 +92,31 @@ export class PixelPen {
     }
     for (const [x, y, c] of add) this.set(x, y, c);
   }
+  /** move every drawn pixel of rows [y0, y1) by (dx, dy), painting over what is there (used for crouch / lean /
+   *  breath / nod: whole-pixel squash and posture without ever scaling the sprite) */
+  shift(y0: number, y1: number, dx: number, dy: number) {
+    if (!dx && !dy) return;
+    const w = this.w, px: [number, number, number, number, number, number][] = [];
+    for (let y = Math.max(0, y0); y < Math.min(this.h, y1); y++) for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      if (this.data[i + 3] < 128) continue;
+      px.push([x, y, this.data[i], this.data[i + 1], this.data[i + 2], this.data[i + 3]]);
+      this.data[i + 3] = 0;
+    }
+    for (const [x, y, r, g, b, a] of px) {
+      const X = x + dx, Y = y + dy;
+      if (!this.inside(X, Y)) continue;
+      const i = (Y * w + X) * 4; this.data[i] = r; this.data[i + 1] = g; this.data[i + 2] = b; this.data[i + 3] = a;
+    }
+  }
+  /** copy the filled pixels of row src onto row dst */
+  copyRow(src: number, dst: number) {
+    if (src < 0 || dst < 0 || src >= this.h || dst >= this.h) return;
+    for (let x = 0; x < this.w; x++) {
+      const a = (src * this.w + x) * 4, b = (dst * this.w + x) * 4;
+      if (this.data[a + 3] >= 128) for (let k = 0; k < 4; k++) this.data[b + k] = this.data[a + k];
+    }
+  }
   flipX() {
     const d = this.data, w = this.w;
     for (let y = 0; y < this.h; y++) for (let x = 0; x < w >> 1; x++)
@@ -138,7 +163,9 @@ export const sheetFrames = (sheet: THREE.Texture, cols: number, rows: number) =>
 };
 
 // ---------------- our cast ----------------
-export type Facing = "front" | "side" | "back";
+/** "three" = three-quarter front: the in-between of front and side (turns, orbiting cameras); like "side" it faces
+ *  screen right unless mirrored */
+export type Facing = "front" | "three" | "side" | "back";
 export type Expr = "neutral" | "happy" | "talk" | "shock" | "sad" | "angry" | "smug" | "yawn";
 export type Hat = { kind: "cap" | "tophat" | "helmet" | "hood" | "bonnet" | "slouch" | "fieldcap"; ramp: RampName; band?: RampName };
 export type Look = {
@@ -160,8 +187,21 @@ export type Look = {
   /** faded, patched clothes (darker patches on the top and trousers) */
   patched?: boolean;
 };
-/** frame: -1 = idle stand, 0..3 = walk (0/2 contact, 1/3 passing); blink 0..1 (> .5 = closed) */
-export type Pose = { facing: Facing; frame: number; expr?: Expr; blink?: number; mirror?: boolean; arm?: "down" | "up" | "point" | "both" | "left" | "hold" };
+/** frame: -1 = idle stand, 0..steps-1 = walk/run cycle (0 = contact, steps/4 = passing); blink 0..1 (> .5 = closed).
+ *  Motion fields (driven by motion.ts; SKILL.md "Character motion"). All are whole-pixel changes to the SAME drawing,
+ *  so the simple design stays and the pixel size never changes:
+ *  steps: 4 (classic) or 8 (smooth: an in-between for every stride position); run: longer stride, higher lift, bent
+ *  pumping arms, 1 px forward lean; crouch: -1 = stretch (1 px taller: take-off, reaching up), 1..3 = upper body down
+ *  n px (anticipation, landing, the weight of a stop, ducking); lean: upper body n px toward the facing direction (+)
+ *  or back (-) (side / three views); breath: 1 = exhale (head + shoulders 1 px down); nod: 1 = head 1 px down;
+ *  gaze: eyes 1 px toward screen left (-1) / right (+1) in front and three views (before mirroring); sit: seated
+ *  (hips at seat height ~0.45 m: stand the billboard on the floor in front of the seat).
+ *  arm "mid" = the in-between of down and up (side view: reaching / pointing ahead), "midBoth" = both arms half up. */
+export type Pose = {
+  facing: Facing; frame: number; expr?: Expr; blink?: number; mirror?: boolean;
+  arm?: "down" | "mid" | "midBoth" | "up" | "point" | "both" | "left" | "hold";
+  steps?: 4 | 8; run?: boolean; crouch?: number; lean?: number; breath?: number; nod?: number; gaze?: number; sit?: boolean;
+};
 
 export const VILLAGER: Look = { skin: "skin", hair: "hairBr", hairStyle: "short", top: "blue", bottom: "wood", shoes: "ink" };
 export const GUARD: Look = { skin: "skin", hair: "hairBk", hairStyle: "short", top: "red", bottom: "grey", shoes: "ink", hat: { kind: "helmet", ramp: "grey" }, belt: "ochre" };
@@ -190,24 +230,40 @@ const C = SPR_W / 2;
 /** draw one character frame into a 32 x 48 pen (call outline() after, spriteFrame() does both) */
 export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
   const S = RAMPS[L.skin], H = RAMPS[L.hair], T = RAMPS[L.top], B = RAMPS[L.bottom], F = RAMPS[L.shoes], K = RAMPS.ink;
-  const walk = P.frame >= 0, f = walk ? P.frame & 3 : -1;
-  const bob = walk && (f === 1 || f === 3) ? -1 : 0;
+  const n = P.steps ?? 4, walk = P.frame >= 0 && !P.sit, f = walk ? ((P.frame % n) + n) % n : -1;
+  const run = walk && !!P.run, ph = walk ? (2 * Math.PI * f) / n : 0, cs = Math.cos(ph), sn = Math.sin(ph);
+  const SWING = run ? 6 : 4, LIFT = run ? 3 : 2;
+  const swing = walk ? Math.round(SWING * cs) : 0;                        // near foot ahead (+) / behind (-)
+  const liftFar = walk ? Math.max(0, Math.round(LIFT * sn)) : 0, liftNear = walk ? Math.max(0, Math.round(-LIFT * sn)) : 0;
+  const bob = walk && Math.abs(cs) < 0.5 ? -1 : 0;                       // run: the lifted foot carries the stride (a 2 px bob read as tiptoe)
   const legLen = L.kid ? 5 : 10, torsoLen = L.kid ? 9 : 12;
   const shoeTop = 45, pantsTop = shoeTop - legLen, torsoTop = pantsTop - torsoLen + bob, headTop = torsoTop - 13;
   const eyeY = headTop + 7, mY = headTop + 11;
-  const side = P.facing === "side", back = P.facing === "back";
+  const side = P.facing === "side", back = P.facing === "back", three = P.facing === "three";
 
   // ---- legs + shoes (side: two limbs that scissor; front/back: two columns, one lifts on passing frames)
-  if (side) {
-    const swing = f === 0 ? 4 : f === 2 ? -4 : 0;
-    const legs: [number, string, string, number][] = [[-swing, B[1], F[0], f === 1 ? 2 : 0], [swing, B[2], F[1], f === 3 ? 2 : 0]]; // far, near
-    for (const [dx, col, shoe, lift] of legs) {
+  if (P.sit) {                                                             // seated: thighs forward, shins down to the floor
+    if (side) {
+      p.rect(C - 3, pantsTop, 10, 3, B[1]); p.rect(C - 3, pantsTop, 10, 1, B[2]);
+      p.rect(C + 4, pantsTop + 3, 3, shoeTop - pantsTop - 3, B[1]); p.rect(C + 4, shoeTop, 5, 3, F[1]);
+    } else {
+      for (const s of [-1, 1]) {
+        const x0 = s < 0 ? C - 5 : C + 1;
+        p.rect(x0, pantsTop, 4, 3, s < 0 ? B[3] : B[2]);                     // thighs toward the lens: short and lit
+        p.rect(x0, pantsTop + 3, 4, shoeTop - pantsTop - 3, s < 0 ? B[2] : B[1]);
+        p.rect(s < 0 ? x0 - 1 : x0, shoeTop, 5, 3, F[1]);
+      }
+    }
+  } else if (side) {
+    const legs: [number, string, string, number][] = [[-swing, B[1], F[0], liftFar], [swing, B[2], F[1], liftNear]]; // far, near
+    for (const [dx0, col, shoe, lift] of legs) {
+      const dx = dx0 + (run ? lift : 0);                                    // run: the lifted knee drives forward
       p.limb(15, pantsTop + bob, 15 + dx, shoeTop - 1 - lift, 3, col);
       p.rect(15 + dx, shoeTop - lift, 4, 3, shoe);
     }
   } else {
     for (const s of [-1, 1]) {
-      const lift = (f === 1 && s < 0) || (f === 3 && s > 0) ? 2 : 0;
+      const lift = s < 0 ? liftFar : liftNear;
       const x0 = s < 0 ? C - 5 : C + 1;
       p.rect(x0, pantsTop + bob, 4, shoeTop - pantsTop - lift - bob, s < 0 ? B[2] : B[1]);
       p.rect(s < 0 ? x0 - 1 : x0, shoeTop - lift, 5, 3, F[1]);
@@ -217,8 +273,8 @@ export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
   }
 
   // ---- arms behind the torso (side view far arm)
-  const armSwing = side ? (f === 0 ? -3 : f === 2 ? 3 : 0) : 0;
-  if (side) { p.limb(16, torsoTop + 1, 16 - armSwing, torsoTop + torsoLen - 2, 2, T[1]); p.rect(16 - armSwing, torsoTop + torsoLen - 1, 2, 2, S[2]); }
+  const armSwing = side && walk ? Math.round((run ? -4 : -3) * cs) : 0, handUp = run ? 4 : 0; // run: bent, pumping arms
+  if (side && !P.sit) { p.limb(16, torsoTop + 1, 16 - armSwing, torsoTop + torsoLen - 2 - handUp, 2, T[1]); p.rect(16 - armSwing, torsoTop + torsoLen - 1 - handUp, 2, 2, S[2]); }
 
   // ---- gear behind the body (side view): pack, rifle across the back
   if (side && L.pack) { const Pk = RAMPS[L.pack]; p.rect(C - 9, torsoTop, 5, 10, Pk[2]); p.rect(C - 9, torsoTop, 5, 1, Pk[3]); p.rect(C - 9, torsoTop + 9, 5, 1, Pk[1]); p.rect(C - 10, torsoTop + 2, 1, 6, Pk[1]); }
@@ -255,13 +311,17 @@ export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
     if (held === "sword") { const a = side ? hx - 3 : hx - 9, b = side ? hx + 10 : hx + 8; p.hline(a, b, hy - 1, K2[2]); p.hline(a, b, hy, RAMPS.dwood[2]); p.set(side ? hx + 1 : hx - 3, hy - 2, RAMPS.ochre[3]); p.set(side ? hx + 1 : hx - 3, hy + 1, RAMPS.ochre[3]); }
   } else if (side) {
     if (P.arm === "up" || P.arm === "both" || P.arm === "left") { p.limb(15, torsoTop + 1, 18, torsoTop - 5, 2, T[2]); p.rect(18, torsoTop - 7, 2, 2, S[3]); }
-    else { p.limb(15, torsoTop + 1, 15 + armSwing, torsoTop + torsoLen - 2, 2, T[2]); p.rect(15 + armSwing, torsoTop + torsoLen - 1, 2, 2, S[3]); }
+    else if (P.arm === "mid" || P.arm === "midBoth" || P.arm === "point") { p.rect(15, torsoTop + 1, 7, 2, T[2]); p.rect(22, torsoTop + 1, 2, 2, S[3]); } // reach / point ahead
+    else if (P.sit) { p.limb(15, torsoTop + 1, 17, torsoTop + torsoLen - 3, 2, T[2]); p.rect(18, torsoTop + torsoLen - 2, 2, 2, S[3]); }     // hands on the lap
+    else { p.limb(15, torsoTop + 1, 15 + armSwing, torsoTop + torsoLen - 2 - handUp, 2, T[2]); p.rect(15 + armSwing, torsoTop + torsoLen - 1 - handUp, 2, 2, S[3]); }
   } else {
     for (const s of [-1, 1]) {
       const x = s < 0 ? C - tHalf - 2 : C + tHalf;
       const up = ((P.arm === "up" || P.arm === "point" || P.arm === "both") && s > 0) || ((P.arm === "left" || P.arm === "both") && s < 0);
-      const handDy = walk ? ((f === 0) === (s < 0) ? 1 : 0) : 0;
+      const mid = (P.arm === "mid" && s > 0) || P.arm === "midBoth";
+      const handDy = walk ? (cs > 0.5 ? (s < 0 ? 1 : 0) : (s > 0 ? 1 : 0)) : 0;
       if (up) { p.rect(x, torsoTop - 5, 2, 6, T[2]); p.rect(x, torsoTop - 7, 2, 2, S[3]); }
+      else if (mid) { const ox = s < 0 ? x - 4 : x; p.rect(ox, torsoTop + 1, 6, 2, T[2]); p.rect(s < 0 ? ox - 2 : ox + 6, torsoTop, 2, 2, S[3]); } // out to the side, hand a little up
       else { p.rect(x, torsoTop + 1, 2, torsoLen - 3 + handDy, s < 0 ? T[3] : T[1]); p.rect(x, torsoTop + torsoLen - 2 + handDy, 2, 2, S[3]); }
     }
   }
@@ -277,6 +337,7 @@ export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
     p.set(C - half, y, r > 1 && r < 7 ? S[4] : S[3]);
   }
   if (side) { p.set(C + 6, eyeY + 2, S[3]); p.set(C + 6, eyeY + 3, S[2]); } // nose bump
+  if (three) p.set(C + 6, eyeY + 2, S[2]);                                     // three-quarter: the nose just breaks the cheek line
 
   // ---- hair
   if (L.hairStyle !== "bald") {
@@ -294,7 +355,10 @@ export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
       const sideRows = L.hairStyle === "long" ? 14 : 7;
       for (let r = 4; r < sideRows; r++) {
         if (side) { for (let x = C - 7; x < C - 1; x++) p.set(x, headTop + r, x === C - 7 ? H[1] : H[2]); }
-        else { p.sym(6, headTop + r, H[1]); if (L.hairStyle === "long") p.sym(7, headTop + r, H[1]); }
+        else {
+          p.sym(6, headTop + r, H[1]); if (L.hairStyle === "long") p.sym(7, headTop + r, H[1]);
+          if (three && r < 9) { p.set(C - 6, headTop + r, H[2]); p.set(C - 5, headTop + r, H[2]); }  // more hair on the far side
+        }
       }
       if (L.hairStyle === "spiky") for (const o of [0, 2, 4]) { p.sym(o, headTop - 2, H[2]); }
       if (L.hairStyle === "bun") p.ell(side ? C - 6 : C - 0.5, headTop - 2, 2.5, 2, H[2]);
@@ -305,7 +369,8 @@ export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
   // ---- face
   if (!back) {
     const closed = (P.blink ?? 0) > 0.5;
-    const eyes = side ? [C + 3] : [C - 4, C + 3];
+    const gz = side || back ? 0 : Math.max(-1, Math.min(1, Math.round(P.gaze ?? 0)));
+    const eyes = (side ? [C + 3] : three ? [C - 2, C + 4] : [C - 4, C + 3]).map((x) => x + gz);
     for (const x of eyes) {
       if (closed || P.expr === "yawn") p.set(x, eyeY + 1, S[1]);
       else if (P.expr === "happy") { p.set(x - 1, eyeY + 1, K[0]); p.set(x, eyeY, K[0]); p.set(x + 1, eyeY + 1, K[0]); }
@@ -314,7 +379,7 @@ export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
     }
     if (P.expr === "angry") for (const x of eyes) { p.set(x - 1, eyeY - 2, K[1]); p.set(x, eyeY - 1, K[1]); }
     if (P.expr === "sad") for (const x of eyes) { p.set(x + (x < C ? 1 : -1), eyeY - 2, K[1]); }
-    const mx = side ? C + 4 : C - 1, mw = side ? 1 : 2;
+    const mx = side ? C + 4 : three ? C + 1 : C - 1, mw = side ? 1 : 2;
     switch (P.expr ?? "neutral") {
       case "happy": p.rect(mx - (side ? 0 : 1), mY, mw + (side ? 0 : 2), 1, S[0]); p.rect(mx, mY + 1, mw, 1, S[0]); break;
       case "talk": p.rect(mx, mY, mw, 2, K[0]); break;
@@ -332,11 +397,11 @@ export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
   }
 
   // ---- tie, glasses, bandages (drawn over face/torso, under hats)
-  if (L.tie && !back && !side) { const Tr = RAMPS[L.tie]; p.rect(C - 1, torsoTop + 1, 2, 1, Tr[3]); p.rect(C - 1, torsoTop + 2, 2, torsoLen - 5, Tr[2]); }
+  if (L.tie && !back && !side) { const Tr = RAMPS[L.tie], tx = three ? C : C - 1; p.rect(tx, torsoTop + 1, 2, 1, Tr[3]); p.rect(tx, torsoTop + 2, 2, torsoLen - 5, Tr[2]); }
   if (L.glasses && !back) {
     const G = K[1];
-    for (const x of side ? [C + 3] : [C - 4, C + 3]) { p.rect(x - 1, eyeY - 1, 3, 1, G); p.set(x - 1, eyeY, G); p.set(x + 1, eyeY, G); p.rect(x - 1, eyeY + 2, 3, 1, G); }
-    if (!side) p.rect(C - 2, eyeY - 1, 4, 1, G);
+    for (const x of side ? [C + 3] : three ? [C - 2, C + 4] : [C - 4, C + 3]) { p.rect(x - 1, eyeY - 1, 3, 1, G); p.set(x - 1, eyeY, G); p.set(x + 1, eyeY, G); p.rect(x - 1, eyeY + 2, 3, 1, G); }
+    if (!side) p.rect(three ? C : C - 2, eyeY - 1, three ? 3 : 4, 1, G);
   }
   if (L.bandage) {
     const W = RAMPS.white;
@@ -408,11 +473,21 @@ export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
         break;
     }
   }
+
+  // ---- posture: whole-pixel shifts of the finished drawing (never scale the billboard: that mixes pixel sizes)
+  const hip = pantsTop + bob;                                                   // first trouser row
+  if (P.nod) p.shift(0, torsoTop, 0, 1);                                        // head dips onto the collar
+  if (P.breath) p.shift(0, torsoTop + 2, 0, 1);                                 // exhale: head + shoulders settle 1 px
+  const crouch = Math.round(P.crouch ?? 0), lean = Math.round(P.lean ?? 0) + (run && side ? 1 : 0);
+  if (crouch > 0 || lean) p.shift(0, hip, side || three ? lean : 0, Math.max(0, crouch)); // the legs take the drop
+  if (crouch < 0) { p.shift(0, hip, 0, -1); p.copyRow(hip, hip - 1); }        // stretch: legs 1 px longer
 };
 
 /** a finished character frame (outlined, mirrored if asked) as a cached texture */
 export const charFrame = (key: string, L: Look, P: Pose) =>
-  spriteTex(`char|${key}|${P.facing}|${P.frame}|${P.expr ?? "n"}|${(P.blink ?? 0) > 0.5 ? 1 : 0}|${P.mirror ? 1 : 0}|${P.arm ?? "d"}`, SPR_W, SPR_H, (p) => {
+  spriteTex(`char|${key}|${P.facing}|${P.frame}|${P.expr ?? "n"}|${(P.blink ?? 0) > 0.5 ? 1 : 0}|${P.mirror ? 1 : 0}|${P.arm ?? "d"}|` +
+    `${P.steps ?? 4}|${P.run ? 1 : 0}|${Math.round(P.crouch ?? 0)}|${Math.round(P.lean ?? 0)}|${P.breath ? 1 : 0}|${P.nod ? 1 : 0}|` +
+    `${Math.round(P.gaze ?? 0)}|${P.sit ? 1 : 0}`, SPR_W, SPR_H, (p) => {
     drawChar(p, L, P);
     p.outline("ink");
     if (P.mirror) p.flipX();
@@ -468,6 +543,16 @@ export const sparkTex = (frame: number) => spriteTex(`spark|${frame}`, 16, 16, (
   for (let k = 0; k < 8; k++) {
     const a = (k * Math.PI) / 4, r0 = frame === 2 ? 4 : 0;
     p.line(8 + Math.cos(a) * r0, 8 + Math.sin(a) * r0, 8 + Math.cos(a) * r, 8 + Math.sin(a) * r, k % 2 ? Y[3] : Y[4]);
+  }
+});
+/** speed streaks behind a fast mover (dash, throw, swing): the pixel-art smear. 24 x 16, three white lines that end
+ *  at the right edge: place the billboard just behind the mover (it trails toward where the mover came from), for 2-4
+ *  frames, len 0..2 = short..long; mirror (flip the plane) for a mover going screen right */
+export const streakTex = (len: number) => spriteTex(`streak|${len}`, 24, 16, (p) => {
+  const W = RAMPS.white, L = [8, 14, 20][Math.max(0, Math.min(2, len))];
+  for (const [y, k] of [[4, 0.7], [8, 1], [12, 0.55]] as [number, number][]) {
+    const n = Math.round(L * k);
+    p.hline(23 - n, 23, y, W[2]); p.hline(23 - Math.round(n * 0.4), 23, y, W[3]);
   }
 });
 /** music note, 10 x 12 */

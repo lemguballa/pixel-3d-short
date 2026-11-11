@@ -61,6 +61,8 @@ The Emu War is the benchmark for every short going forward. Its full source is i
   audio/<name>_audio.py, NOTES.md.
 - Match its look: warm sunlit voxel sets with baked AO, low-contrast ground at 1 texel = 1 VOX, sprites 5-25 screen px
   per sprite px, tilt-shift, ~5 of ~18 shots isometric (never two in a row), every shot creeping.
+  (Its cameras are all gentle creeps and glides and its people step on a 4-frame cycle: since 2026-11-12 shorts go
+  further with motivated camera moves and fluid character motion; see "Camera moves" and "Character motion".)
 - Match its process: stills sheet of every shot before rendering (several rounds), 1 fps overview after every render,
   versions/ archive, mix_check with shifted words.
 - Match its sound: a short own-synth score that follows the beats (its pacing, ~213 words at ~3.1 w/s, is now too
@@ -79,14 +81,19 @@ colour, smooth camera glides, lens blur and bloom. Animation is on its own clock
 ## Engine basics (inherited from the cartoon engine, all in `templates/pixel/`)
 - `story.ts` (SHOTS, CAMS, XFADE, KICKS, DOF), `lights.ts`, `shade.ts` (two-tone world lighting), `lensblur.ts`,
   `grade.ts`, the `world.ts` / `build.ts` / `cast.ts` structure, the canvas pool, crossfades, flash.
-- Camera rules: cuts on big jumps, smootherstep glides 18-40 f, every hold creeps, flip kicks on impacts.
+- Camera rules: cuts on big jumps, smootherstep glides 18-40 f, every hold creeps, flip kicks on impacts, plus the
+  move library in `cams.ts` (arc, path, crane, dolly zoom, whip...) chosen per beat: "Camera moves" below.
+- Character timing: `motion.ts` (stride-locked walks, eased travel, anticipation, settle, turns, idle life):
+  "Character motion" below.
 - The old cartoon files (`toon.ts`, `paint.ts`, `cardshade.ts`, `ink.ts`, `Bridge.tsx`) are kept only because the
   test scenes import a few of them; the table maps each to its pixel replacement.
 
 ## What changes (file map)
 | Cartoon engine (old) | Pixel engine | Notes |
 |---|---|---|
-| `toon.ts` (Canvas2D vector Pen, bean heads) | `sprite.ts` (`PixelPen`, `drawChar`, `charFrame`) | 32x48 frames, soles on row 47, 1 px ink outline, front/side/back, 4-frame walk, 7 expressions, blinks, hats |
+| `toon.ts` (Canvas2D vector Pen, bean heads) | `sprite.ts` (`PixelPen`, `drawChar`, `charFrame`) | 32x48 frames, soles on row 47, 1 px ink outline, front/three/side/back, 4- or 8-frame walk, run, crouch/stretch, sit, breath, 7 expressions, blinks, hats |
+| n/a | `motion.ts` | character timing: `travel`/`travelPose` (eased, stride-locked walks), `facingFor` (with three-quarter), `jump`, `startle`, `fall`, `armTo`, `keyed`, `idlePose`, `talkExpr` |
+| n/a | `cams.ts` moves | `orbit`, `path`, `push`, `dolly`, `truck`, `crane`, `pan`, `follow`, `dollyZoom`, `crashZoom`, `whip`, `rack`, `dutch`, `handheld`, `shake`, `chain`, `applyView` |
 | `paint.ts` (HD painted textures) | `pixtex.ts` (32x32 tiles, `facadeTex`) | `tiled(tex, wM, hM)` keeps texel density from real metres |
 | `cardshade.ts` (gradient-lit cards) | `spriteshade.ts` (`spriteMaterial`) | tint + flat shadow step only: never a gradient across a sprite |
 | `ink.ts` (world ink lines) | off by default | outlines live in the sprites; world lines on pixel tiles look like vector art pasted on |
@@ -114,7 +121,7 @@ sound in `D:/remotion-shorts/projects/<name>-short/`, renders in `D:/remotion-sh
    - **Consequence:** the rule it created.
    - **Callback twist:** the ending.
    - Never describe on screen what the viewer already sees. Mark each line's feeling (amused, hushed, wistful...) and
-     the picture under it in SCRIPT.md.
+     the picture under it in SCRIPT.md, including the camera move and what the characters DO (step 4).
 3. **Voice** with `templates/scripts/voice_emotion.py` (Chatterbox TTS + faster-whisper), into `projects/<name>-short/voice/`.
    - `voice/plan.json` (`templates/starter/voice/plan_example.json`): one entry per line with `text`, `exag`
      (0.25 hushed .. 0.5 neutral .. 0.9 big), `cfg`, `gap` (silence after, s), `tempo`. Spell out numbers and years.
@@ -156,6 +163,10 @@ sound in `D:/remotion-shorts/projects/<name>-short/`, renders in `D:/remotion-sh
      the sprite turns to mush; above ~25 it looks like a blown-up icon. Keep featured characters 5-20 m from the lens
      (PixelTest's end frame: ~18 at ~7 m, already near the upper limit).
    - Crowds: reuse looks (`villager(seed)`), they share textures by key like the cartoon pool.
+   - **Move plan** (since 2026-11-12): give every shot a camera move chosen from the beat's feeling and a list of
+     the characters' actions as key poses, in SCRIPT.md next to the picture. Use the "Camera moves" menu and budget
+     and the "Character motion" rules. Check the plan for restraint before writing code: most shots calm, a few
+     bigger moves where the story turns, nothing that fights the voice.
 4b. **Missing assets: research, then build them** (house rule since 2026-11-11; see "New assets" below). Right after
    the script is approved, list every object, plant, building, vehicle, animal and costume in the SCRIPT.md picture
    column, tick off what the kits and the voxel library already have, and research + build the rest as a new kit
@@ -170,9 +181,14 @@ sound in `D:/remotion-shorts/projects/<name>-short/`, renders in `D:/remotion-sh
 6. **Characters.** `charFrame(key, look, pose)` returns a cached nearest-filtered texture; put it on a yaw-only
    billboard (`PlaneGeometry(SPR_W*PX_M, SPR_H*PX_M)` translated up by half its height) with `spriteMaterial()` and
    `spriteDepth()` as `customDepthMaterial` so the sun casts the sprite's silhouette.
-   - Choose `facing` from the walk direction relative to the lens (PixelTest.tsx `update()`): front/back within ~53°,
-     else side, mirrored when walking toward screen left.
-   - Walk frames: `stepFrame(t + seed * 0.13)` so a crowd does not step in perfect sync (unless the story needs it).
+   - Choose `facing` with `motion.ts` `facingFor(heading, pos, view)`: front, three-quarter, side or back from the
+     heading relative to the lens, mirrored toward screen left. Standing characters get a heading too (where they
+     look), so a turning figure or an orbiting camera passes through the in-between drawings.
+   - Walks: `travel(points, t, { t0, speed })` + `travelPose(tr)` (8-frame cycle locked to the distance walked, eased
+     start and stop, lean and settle). Crowds: `stagger(seed)` on t0 so nobody steps in sync (unless the story needs
+     it). Old shorts used `stepFrame(t + seed * 0.13)`: fine for background extras only.
+   - Actions: `jump`, `startle`, `fall`, `armTo`, `keyed` (pose-to-pose with holds), idle `idlePose`, speech
+     `talkExpr`. See "Character motion".
    - Contact: a multiply blob (`shadowTex()` + `blobMaterial`) under every standing sprite.
    - Hand-drawn sprites: export a sheet from Aseprite to `public/<name>/`, load with `TextureLoader`, cut with
      `sheetFrames(tex, cols, rows)`. Same 32x48 cell and soles on row 47 so they mix with the procedural cast.
@@ -410,6 +426,16 @@ and on a half-res still of every shot. Most of these were found in review, not b
 - [ ] Iso shots: fog pushed beyond the iso distance; horizon objects (clouds, sun) cannot appear: bring a nearer copy
       into the ground frame; frame wide enough to show the layout (an iso shot that shows only water is wasted).
 - [ ] No static holds over ~1.5 s (every shot creeps); no mirror-flip "head shakes" (they read as jitter).
+- [ ] **Moves fit the beat and stay within the budget** ("Camera moves"): mostly calm, compound moves where the story
+      turns, at most 2-3 accents and one dolly zoom, never two big moves in a row, none on grave beats, nothing fast
+      across a sentence. Watch the 1 fps overview AND the full-speed render for "too much".
+- [ ] **Not the same move every shot.** Neighbouring shots differ in move type or direction (all creeps = samey,
+      all arcs = seasick).
+- [ ] **Sprite scale over the whole move** (`sprPx` at u = 0, 0.5, 1): pushes and crash zooms stay <= ~25.
+- [ ] **Characters seen by an orbiting / arcing lens have a heading** and use `facingFor`, never a fixed "front".
+- [ ] **No sliding feet**: walk frames from `travelPose` (distance), not from the clock; starts and stops eased.
+- [ ] **No pops**: arms through "mid", turns through "three", crouch before jumps, settle after landings and stops.
+- [ ] **Key poses held long enough to read** (>= 6 frames; the pose the line is about 0.5-1 s).
 - [ ] Never an all-isometric short (dead space); eye-level for people and feelings, iso for space and process.
 - [ ] **Long thin things pointing AT a low lens vanish** (seen end-on). To show "everything points at you", raise the
       lens (~2.5 m) and look down along them so they read as converging lines (Tunguska hook).
@@ -487,6 +513,116 @@ dead space and loses the emotion; an all-eye-level cut hides the layout. Default
   (awe) or iso (process), S3 river carrying salt = iso (the whole route reads at once), S4 sun takes the water back,
   salt stays = eye-level (sky, sun, mist and the kid's reaction). Rendered as `SaltyMix`
   (`out/salty/salty_mix_full.mp4`; `salty_compare_3way.mp4` = eye-level | mix | iso).
+
+## Camera moves (house rule since 2026-11-12): motivated, varied, never too much
+The earlier shorts used one move: a gentle creep or glide on every shot. That is calm but samey. Now each shot gets
+the move its beat calls for, from the library in `templates/pixel/cams.ts`. Every function returns a `View`
+(`{ pos, look, fov, focus, roll? }`) for a local progress `u` (`prog(f, a, b)`) or a time, so a shot's camera stays
+one expression of the frame. Put it on the camera with `applyView(cam, v)` (it handles the roll) instead of the old
+`cam.position.copy(...); cam.lookAt(...)`.
+
+**Restraint first (the user's rule).** Movement must fit the scene and the context, and never become so much that it
+overwhelms the viewer. The camera serves the story and the voice; if a move draws attention to itself, it is wrong.
+- **Calm is the default.** A gentle creep, push or slow arc is right for most shots. A bigger move needs a reason in
+  the story (a reveal, a turn, a shock, a change of scale) and is written next to the shot in SCRIPT.md.
+- **Budget per ~70 s short (~18 shots):** about half the shots calm (creep, push-in, slow truck or pedestal); about a
+  third with one compound move (arc, crane reveal, multi-point path, tracking); at most 2-3 accents (whip transition,
+  crash zoom, dutch, handheld, impact shake); at most ONE dolly zoom, and only on the story's biggest realisation.
+  Never two big moves back to back: a big move is followed by a calm shot.
+- **One idea per move.** Inside one shot chain at most 2-3 segments (`chain`), and only if each one does something
+  (push in -> arc to reveal -> settle).
+- **Speed limits.** Eye-level: pans and arcs <= ~30 deg/s, travel <= ~1.5 m/s at 6 m from the subject. Iso: drift,
+  slow orbit <= ~12 deg/s, gentle frameH change; no whips, no handheld, no dutch (thin voxels crawl, the diorama
+  shakes). Whips and crash zooms last 4-8 frames and nothing else moves fast around them.
+- **Grave beats stay still and slow.** Death, war, grief: slow push-ins, slow pull-backs, long gentle arcs. No crash
+  zooms, whips, handheld or dutch angles. Comedy can take the accents (a crash zoom on the punchline, a whip to the
+  reaction), still within the budget.
+- **The voice wins.** Fast moves go in the gaps between lines or land ON a key word, never across a sentence the
+  viewer must follow. Captions sit on top later: no move may make the frame hard to read for long.
+
+**The menu** (what the move says -> function -> how):
+| Move | Says | `cams.ts` | Notes |
+|---|---|---|---|
+| Creep / push-in | "listen", "this matters", a realisation | `creep`, `push` | 3-8 % (creep) to 1-3 m (push) over the shot, `EASE.out` to land on the face |
+| Pull-back | loneliness, scale, the aftermath, the ending | `push` with negative m, `dolly(-m)`, `crane` | slow (2-4 s); end wide on the layout |
+| Truck (slide) | walking alongside, a row of things, parallax | `truck` | foreground layers make it sing: put a prop near the lens |
+| Pedestal / crane | reveal (rise over a wall / crowd), arrival, awe | `crane(v, u, rise, tilt)` | rise with the aim fixed = the frame tips down onto the scene |
+| Pan / tilt | look from A to B (cause -> effect) | `pan`, `turned` | end ON the subject (tilt-reveal rule in DON'T REPEAT) |
+| Arc / orbit | energy on a still subject, a decision, two sides of a confrontation, "it's real 3D" | `orbit` | 20-90 deg over 2-4 s; spiral with `r1`, rising arc with `h1`; give standing characters a heading |
+| Multi-point path | a journey through the set: past a foreground prop, round a corner, up over a roof | `path` | 3-5 points; check every point for props near the lens |
+| Tracking / follow | travelling with a character (a chase, a march, a walk home) | `follow` | lag 0.2-0.4 s (an operator reacting), lead 0.3 s |
+| Dolly zoom (vertigo) | the floor drops: realisation, dread, disbelief | `dollyZoom` | d1 < d0 = background falls away; d1 > d0 = background looms. fov 18-75, 1-2.5 s, once per short at most |
+| Crash zoom | punchline, shock, "wait, what?" | `crashZoom` | 1.5-3x in 4-8 f, then HOLD (the stop is the joke) + a sting |
+| Whip pan | "meanwhile", a fast link between two places or two people | `whip` + `whipBlur` | out of shot A (last 4-6 f, `EASE.in`), cut at full speed, into shot B (first 4-6 f, `EASE.out`), same direction; boost lens blur `cInf += 30 * whipBlur(u)`; a whoosh in the mix |
+| Rack focus | move attention without moving: object -> face | `rack` on `focus` | cInf >= 10 so it reads |
+| Dutch angle | unease, madness, chaos | `dutch` | 4-10 deg; hold it for the whole beat, don't wobble it |
+| Handheld | panic, a chase, documentary closeness | `handheld` | amp 0.01-0.03 m; the calm shots around it stay smooth |
+| Impact shake | a blast, a slam, a fall | `shake` | 0.3-0.5 s, decays; replaces the old flip kick |
+
+**Pixel-specific checks for every move:**
+- Sprite scale over the WHOLE move (`sprPx(view, subject)` stays ~5-20). A push or crash zoom can blow a sprite up
+  past ~25 (a blown-up icon) mid-move; a pull-back can shrink it to mush.
+- Billboards turn with an orbiting lens: give every visible character a heading and pick its drawing with
+  `facingFor` every frame, so the figure turns front -> three -> side as the lens goes round. A figure locked to
+  "front" during an arc reads as cardboard.
+- Moving lenses meet props: render stills at u = 0, 0.5 and 1 of every compound move (props near the lens,
+  frame edges, nothing walks into the lens mid-move).
+- Fast moves shimmer on thin voxels and far ground: measure flicker on the whip / crash-zoom frames like any shot.
+- The tilt-shift focus follows the subject during the move (`focus` comes with the View; set `fx.lens.focus` from
+  it every frame).
+- Glides between eye-level and iso remain forbidden (cut on a word). An iso shot may orbit slowly (<= ~25 deg in
+  total): a turning diorama reads beautifully.
+
+## Character motion (house rule since 2026-11-12): fluid, readable, simple drawings
+The characters keep their simple 32 x 48 design. What makes them read is how they move. The rules come from classic
+animation principles applied to small sprites: anticipation, squash and stretch in 1-px steps, smears for fast
+actions, readable key poses, low frame counts held well. `templates/pixel/motion.ts` does the timing and `sprite.ts`
+has the in-between drawings. Proof sheet: `templates/scripts/sprite_sheet.ts` with the `motion` argument (every
+new pose for every stock look; `references/ours/ours_motion_sheet.png`: 8-frame walk, run, front walk, front /
+three / side / three mirrored, crouch -1..3, arm mid, sit, breath, nod, gaze).
+
+**Restraint here too.** Fluid does not mean busy. A figure that never stops fidgeting is as tiring as a frozen one.
+Background extras get the simple version (walk + blink); featured characters get the full set, and only for what the
+line is about. One clear action at a time per character, and only one featured character acting at once.
+
+**Rules:**
+1. **Pose to pose with holds.** Block every action as 2-4 key poses (`keyed`) and hold each one long enough to read:
+   at least 6 frames (0.2 s), 0.5-1 s for the pose the line is about (the shock face, the pointing arm). Actions
+   happen 0-3 frames before their word.
+2. **Anticipation before, settle after.** A jump crouches first (`jump`: crouch 1 -> 2 -> stretch -> air -> land
+   2 -> 1). A start leans forward, a stop sinks for ~0.1 s (`travelPose`). A startle has no anticipation (that's what
+   makes it a startle) but still settles. Never scale the billboard for squash: `crouch` / `stretch` move whole pixels
+   of the same drawing (mixed pixel sizes break the look).
+3. **In-betweens, never pops.** Arms go down -> mid -> up (`armTo`); turns go front -> three -> side (`facingFor`
+   with `turnHeading`); a fall tips with gravity (`fall`: wobble, accelerating tip, a bounce, still).
+4. **Feet stick to the ground.** Walk and run frames come from the DISTANCE travelled (`gaitFrame` /
+   `travelPose`), never from the clock, so the planted foot never slides. 8-frame cycle for featured characters;
+   run frames above ~2.2 m/s. Travel eases in and out (`travel`'s speed profile): nobody starts or stops at full speed.
+5. **Smooth position, stepped drawing.** Positions move at 30 fps; the drawing changes at ~8-14 fps (stride-locked).
+   That mix is the HD-2D feel. Don't step positions to the drawing rate.
+6. **A living idle.** Standing featured characters breathe (1 px, `breathAt`), blink and glance now and then
+   (`idlePose`); talkers flap their mouth only inside their own words (`talkExpr`). A stand-still frame held for
+   seconds is dead.
+7. **Staging for readability.** Choose the view that shows the action's silhouette: walking, reaching, pointing,
+   pushing and sitting read best in side or three-quarter view (front-view sitting barely reads); faces and reactions
+   in front / three-quarter. Keep the acting character at a readable size (~10-18 screen px per sprite px) and in
+   clear space, not behind props or other people.
+8. **Fast actions get a smear.** A dash, a throw or a swing gets 2-4 frames of `streakTex` behind the mover plus a
+   dust `puffTex` on take-off and landing. One smear per action, not a trail on every walk.
+9. **Cause and effect in order**, visibly (DON'T REPEAT: "Actions read physically").
+
+**Drawings available** (`Pose` in sprite.ts): `steps: 8` (smooth walk), `run`, facing `"three"`, `crouch` -1..3,
+`lean`, `breath`, `nod`, `gaze` -1/0/1, `sit`, arm `"mid"` / `"midBoth"` (side view `"mid"` / `"point"` = reaching
+ahead). Every combination is its own cached texture key; old poses draw exactly as before (the classic sheet is
+byte-identical).
+
+**Typical recipes:**
+- Walk in, stop, look up, gasp: `travel` + `travelPose` -> after arrival `idlePose` -> on the word `keyed` [{gaze 0,
+  nod 0}, {t: word - 0.1, expr: "shock", crouch: -1}, {t: word + 0.1, crouch: 0}] and a slow push-in.
+- Wave: `armTo(t, t0, true)` then `waveArm(t)` for ~1 s, then `armTo(t, t1, false)`.
+- Two people talking: three-quarter views facing each other (headings toward each other), `talkExpr` on each
+  speaker's words, the listener `idlePose` with an occasional `nod`. A slow arc of 20-30 deg across the pair.
+- Knocked down: `fall(t, t0, { dir })` -> roll on `mesh.userData.roll` + a small `shake` on the landing.
 
 ## First clip: "Why is the ocean salty?" (10 s, 2026-11-08)
 Source in this repo: `templates/starter/`. Installed: code `D:/remotion-shorts/src/videos/salty/` (SaltyShort, entry `src/sandboxes/salty/index.tsx`), project folder
@@ -748,7 +884,8 @@ The earlier cartoon look reached its scores because it was measured against refe
 
 ## Pixel gotchas
 - **Mixed pixel sizes** (a sprite scaled up next to one at `PX_M`) break the look at once. Bigger things get more
-  pixels (`treeTex` is 64x96), never a bigger `PX_M`.
+  pixels (`treeTex` is 64x96), never a bigger `PX_M`. Squash and stretch too: `crouch` / `stretch` move whole pixels,
+  never scale the billboard.
 - **Mipmaps / linear filtering** blur sprites to mush. Every pixel texture goes through `crisp()` (sprite.ts).
 - **Non-integer repeats** cut a tile mid-pattern at an edge; fine on the ground, ugly on a facade: size facades in
   whole tiles (`facadeTex(key, wTiles, hTiles)` and a box of `wTiles * TILE_M`).
