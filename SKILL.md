@@ -33,7 +33,7 @@ are NOT used by the pixel pipeline; ignore them (lights.ts and cardshade.ts are 
 - Script, voice and sound: `D:/remotion-shorts/projects/<name>-short/`. Keep every project file on D:, never in the home folder on C:.
 - Style research: `references/`: `STYLE_BIBLE.md`, `ours/` (engine tests), `shorts/<name>/` (stills sheets and the
   final 1 fps overview of the three finished shorts: what the locked look looks like in production).
-- Finished shorts as working examples: `examples/<name>/` (yamaguchi, emu, dancing; README there).
+- Finished shorts as working examples: `examples/<name>/` (yamaguchi, emu, dancing, weinsberg; README there).
 - Bundled assets: `assets/` (Kenney CC0 source packs, the converted voxel library, the Voxel Desert Town pack; README there).
 
 House rules:
@@ -42,6 +42,13 @@ House rules:
 - Voice: one narrator at a natural, emotion-led pace (~2.6 words/s overall: slower for grave lines, a little quicker for
   light ones; captions are added on top later and must stay readable), performed with emotion that fits each beat (step 3).
 - Jokes are researched real facts. No jokes about a real person's death; disputed events get every account, told neutrally.
+- Violence (house rule since 2026-11-12): combat and light violence MAY be shown (a charge, a clash of swords, a
+  shove, a punch, someone knocked down or falling) when the story needs it. Never gore: no wounds, no severed parts,
+  no bodies lying in blood, no lingering on the hurt. **Never show blood that results from combat or violence**, not
+  even a drop or a pixel of red on a weapon. The only exception: a future story where blood is truly vital to what
+  happened (the fact itself is about blood). Then it is a deliberate choice, written and justified in SCRIPT.md, kept
+  to the minimum the story needs, never graphic, and flagged to the user before rendering. Show the action and its
+  result by staging (the fall, the stillness after, a reaction, a cut away, the light dipping), never by injury.
 - Mix: the voice always wins and nothing overpowers anything else (step 8 targets).
 - Delivery: always separate. Picture + music + SFX in one file, the voice in another (step 11).
 - Final export HD vertical: 1080x1920, `--scale 1`.
@@ -436,6 +443,13 @@ and on a half-res still of every shot. Most of these were found in review, not b
 - [ ] **No sliding feet**: walk frames from `travelPose` (distance), not from the clock; starts and stops eased.
 - [ ] **No pops**: arms through "mid", turns through "three", crouch before jumps, settle after landings and stops.
 - [ ] **Key poses held long enough to read** (>= 6 frames; the pose the line is about 0.5-1 s).
+- [ ] **Nobody pops in.** Walkers enter from off-frame or from behind something (a gate passage, a corner); repeated
+      gestures (waves) cycle at <= 2 Hz on small sprites.
+- [ ] **Featured actors drawn before crowds**; pools large enough (a full pool drops sprites silently).
+- [ ] **Violence without gore or blood** (house rule "Violence"): combat and light violence read through staging and
+      reactions; no wounds, no blood from combat or violence anywhere (sprites, props, ground, effects, particles).
+      Any red near a fight is checked: it must not read as blood.
+- [ ] **On slopes, the lens is not below the subject's ground** (the hill hides the subject).
 - [ ] Never an all-isometric short (dead space); eye-level for people and feelings, iso for space and process.
 - [ ] **Long thin things pointing AT a low lens vanish** (seen end-on). To show "everything points at you", raise the
       lens (~2.5 m) and look down along them so they read as converging lines (Tunguska hook).
@@ -763,6 +777,47 @@ story told over decades with several places and a small cast.
   - A death in the story without violence on screen: the men simply are not there after a short dip in the light;
     the narration carries it.
 
+## Sixth full-length short: "The Women of Weinsberg" (1140, 72 s, 2026-11-12)
+Source in this repo: `examples/weinsberg/`. Installed: code `D:/remotion-shorts/src/videos/weinsberg/` (WeinsbergShort,
+entry `src/sandboxes/weinsberg/index.tsx`), project `D:/remotion-shorts/projects/weinsberg-short/` (SCRIPT.md with
+sources and the move plan per line, ASSETS.md, voice/, make_timing.py, shot_frames.py (`--thirds` = start/mid/end of
+every shot), sheet.py, audio/weinsberg_audio.py, NOTES.md). **The first short under the camera-move and
+character-motion rules: the model for a legend told warmly, a procession, and a planned move budget.**
+- New kit `templates/pixel/swabia.ts` (Swabia 1140): `castle(ruin)` (Romanesque hilltop castle in Keuper sandstone:
+  oval ring wall, gatehouse with a round-arched passage, square keep, palas; `ruin = true` = the same castle today,
+  jagged and ivied; 0.18 m voxels, place at scale 2; `CASTLE.GATE_Z` for the doors), `gateLeaf()` (hinged in a group),
+  `pavilion(r, cloth, stripes)` (round 12th-c. tent), `bannerPole()`, `brazier()`, `vineRow(len, summer)` (rows along
+  the contours). Kit sheet `WeinsbergKit.tsx` (with `groundTiles()`, `WINTER` / `SUMMER` light, the 1140 looks).
+- New sprite parts: hats `crown`, `nasal` (conical helmet with nose guard), `veil` (12th-c. head cloth: use it
+  instead of `hood` for women, which reads as a helmet frame), Look `cape` (mantle), `mail` (ring texture), arm
+  `carry`; `carry.ts` `carryFrame()` = a piggyback as ONE 32 x 64 sprite (rider behind, his near leg in front of her
+  hip, riding her walk bob).
+- A hill with a walkable path: a voxel heightfield at 0.18 m plus a smooth path RIBBON mesh on top (feet follow the
+  ribbon height; the terrain under it is cut a few cm lower), so walkers never pop up 0.18 m voxel steps.
+- Lessons:
+  - **Lenses below a subject on a slope lose it behind the hill bump** (the hook hero was invisible for 2 s). On
+    slopes put the lens at or above the subject's ground level, or check the line of sight.
+  - **Draw featured actors before crowds.** Actor pools fail silently when full: the procession took all 18 carry
+    slots and the hook's hero vanished. Size pools for crowd + featured and draw the featured first.
+  - **A procession in a vertical frame: look ALONG it.** A path running across the frame shows only ~8 m (3 people);
+    an iso looking down the path leg shows ~20 people receding up the frame.
+  - **People must enter from somewhere.** A walker that starts at the gate threshold pops in; start it inside (the
+    dark passage) so the opening reveals it.
+  - **Small-sprite gestures need a slow cycle**: a wave toggling every 5 frames read as flicker; 2 Hz reads as a wave.
+  - **File names are case-insensitive on Windows**: a kit `weinsberg.ts` and a scene `Weinsberg.tsx` collide. Name
+    kits after the region (`swabia.ts`).
+  - Neutral colours for paths: `earth` (red-brown) paths read as a red snake from above; use `peat` / `silver`.
+  - **Synthesized small sounds made from high-passed noise screech** (review: the quill at 0:56-1:02, its energy above
+    4 kHz 17 dB over the shots around it). Keep such sounds under ~4 kHz, soft envelopes, low level, and compare each
+    section's energy above 4 kHz with its neighbours before delivery.
+  - **Textures made of hard-gated noise or dense click trains read as "weird tapping"** (review: banner flap gated
+    on/off at 6-12 Hz, a fire of sharp clicks at 6/s under the camp shots). Build textures with smooth amplitude
+    movement; keep pops rare, rounded and quiet; count transients per second per section (5 ms frames, > 4x the local
+    median) and keep ambience beds near 0-3/s.
+  - Banners: no real heraldry claims, and avoid colour pairs that read as a modern flag (blue/white/red).
+  - Chatterbox with the George ref read this script at 2.9 w/s at cfg 0.4. Redo fast lines at cfg 0.3 (0.2 for the
+    slowest), then tempo 0.88-0.95 at pick time; check the per-line rate against the feeling table, not only the total.
+
 ## 2D assets -> voxels (Kenney packs and other 2D references)
 The 2D packs used so far are bundled in `assets/kenney/` (Kenney tiny-battle, tiny-ski, tiny-dungeon, rpg-urban, mini-dungeon, tiny-city,
 tiny-factory, tiny-farm, desert-shooter, tiny-town, roguelike-modern-city, roguelike-indoors). They are REFERENCES:
@@ -880,7 +935,9 @@ The earlier cartoon look reached its scores because it was measured against refe
 - Crossfades: check that the outgoing and incoming shots both exist over the whole overlap.
 - Film grain bloats the file (2.5 % grain: 910 MB instead of ~250 MB) and turns to mush on YouTube: keep it off.
 - Props closer than ~2 m to a lens become huge cut-off blobs at the frame edge; re-check near props whenever a camera moves.
-- Serious beats: no slapstick poses, no comic faces, no gunfire SFX. Keep the lens far away and let music drop to wind.
+- Serious beats (deaths, tragedies, real victims): no slapstick poses, no comic faces, no gunfire SFX. Keep the lens
+  far away and let music drop to wind. Combat that the story is about may be shown and heard (house rule "Violence"),
+  never gore and never blood.
 
 ## Pixel gotchas
 - **Mixed pixel sizes** (a sprite scaled up next to one at `PX_M`) break the look at once. Bigger things get more

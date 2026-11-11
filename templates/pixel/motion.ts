@@ -146,8 +146,8 @@ export const armTo = (t: number, t0: number, up: boolean, o: { both?: boolean; d
   const i = u < 0 ? 0 : u < 1 ? 1 : 2;                         // start, the in-between, end
   return up ? seq[i] : seq[2 - i];
 };
-/** a wave: the arm swings between up and mid at ~3 Hz */
-export const waveArm = (t: number): Pose["arm"] => (Math.floor(t * 6) % 2 ? "mid" : "up");
+/** a wave: the arm swings between up and mid at 2 Hz (faster toggles read as flicker on a small sprite) */
+export const waveArm = (t: number): Pose["arm"] => (Math.floor(t * 4) % 2 ? "mid" : "up");
 
 /** a jump at t0: anticipation crouch (~5 f) -> take-off stretch -> arc -> landing squash (crouch 2 then 1) -> stand.
  *  Returns pose fields plus dy (metres above the ground). h = apex height, air = time in the air. */

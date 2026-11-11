@@ -1,0 +1,125 @@
+{
+ "ref": "ref.wav",
+ "tempo": 1.06,
+ "lines": [
+  {
+   "text": "The enemy said they could take whatever they could carry.",
+   "exag": 0.55,
+   "cfg": 0.3,
+   "gap": 0.6,
+   "tempo": 0.9
+  },
+  {
+   "text": "So they carried their husbands.",
+   "exag": 0.6,
+   "cfg": 0.4,
+   "gap": 0.7,
+   "tempo": 0.9
+  },
+  {
+   "text": "Germany, the winter of eleven forty. King Conrad the Third has the castle of Weinsberg surrounded.",
+   "exag": 0.45,
+   "cfg": 0.4,
+   "gap": 0.5,
+   "tempo": 1.05
+  },
+  {
+   "text": "Their rescuers have been beaten, and the king means to make an example of the men inside.",
+   "exag": 0.4,
+   "cfg": 0.2,
+   "gap": 0.9,
+   "tempo": 0.9
+  },
+  {
+   "text": "But the story goes, the women of Weinsberg asked for one small mercy.",
+   "exag": 0.35,
+   "cfg": 0.35,
+   "gap": 0.7,
+   "tempo": 0.916
+  },
+  {
+   "text": "Let them walk out free, with whatever they could carry on their backs.",
+   "exag": 0.45,
+   "cfg": 0.3,
+   "gap": 0.55,
+   "tempo": 0.9
+  },
+  {
+   "text": "The king agreed. How much could a few women carry, after all?",
+   "exag": 0.6,
+   "cfg": 0.3,
+   "gap": 0.45,
+   "tempo": 0.928
+  },
+  {
+   "text": "Then the gate opened.",
+   "exag": 0.35,
+   "cfg": 0.35,
+   "gap": 0.9,
+   "tempo": 1.05
+  },
+  {
+   "text": "And down the hill came the women, bent double, every one carrying her husband.",
+   "exag": 0.55,
+   "cfg": 0.3,
+   "gap": 0.6,
+   "tempo": 0.9
+  },
+  {
+   "text": "The king's brother was outraged. That was not the deal!",
+   "exag": 0.75,
+   "cfg": 0.3,
+   "gap": 0.35,
+   "tempo": 0.955
+  },
+  {
+   "text": "But the king laughed. A king's word, he said, once given, is not to be twisted.",
+   "exag": 0.45,
+   "cfg": 0.2,
+   "gap": 0.75,
+   "tempo": 0.9
+  },
+  {
+   "text": "And so the men of Weinsberg went free...",
+   "exag": 0.45,
+   "cfg": 0.3,
+   "gap": 0.5,
+   "tempo": 0.9
+  },
+  {
+   "text": "mostly as luggage.",
+   "exag": 0.5,
+   "cfg": 0.4,
+   "gap": 0.8,
+   "tempo": 1.05
+  },
+  {
+   "text": "Did it really happen? The first account was written thirty years later, so nobody knows for sure.",
+   "exag": 0.5,
+   "cfg": 0.3,
+   "gap": 0.6,
+   "tempo": 0.9
+  },
+  {
+   "text": "But the castle on the hill is still there, in ruins.",
+   "exag": 0.35,
+   "cfg": 0.2,
+   "gap": 0.9,
+   "tempo": 0.88
+  },
+  {
+   "text": "People call it Vybertroy.",
+   "exag": 0.4,
+   "cfg": 0.35,
+   "gap": 0.6,
+   "tempo": 1.05
+  },
+  {
+   "text": "The loyal wives.",
+   "exag": 0.35,
+   "cfg": 0.28,
+   "gap": 0.0,
+   "tempo": 0.9
+  }
+ ]
+}
