@@ -156,6 +156,10 @@ sound in `D:/remotion-shorts/projects/<name>-short/`, renders in `D:/remotion-sh
      the sprite turns to mush; above ~25 it looks like a blown-up icon. Keep featured characters 5-20 m from the lens
      (PixelTest's end frame: ~18 at ~7 m, already near the upper limit).
    - Crowds: reuse looks (`villager(seed)`), they share textures by key like the cartoon pool.
+4b. **Missing assets: research, then build them** (house rule since 2026-11-11; see "New assets" below). Right after
+   the script is approved, list every object, plant, building, vehicle, animal and costume in the SCRIPT.md picture
+   column, tick off what the kits and the voxel library already have, and research + build the rest as a new kit
+   BEFORE the shot plan. Never drop or swap a story object because no asset exists.
 5. **World.** Geometry as in `build.ts` (boxes, gables, slabs; Kenney kit props are fine as SHAPES but give them
    pixel tiles, not their own colormap). Materials: `twoTone(new MeshLambertMaterial({ map: tiled(tile, wM, hM) }))`.
    - Use `TONE.uTerm` ~0.02 (hard terminator): a pixel face is lit or shaded, no soft roll-off.
@@ -248,6 +252,29 @@ set with small voxel props in our palette, instanced:
   floors, water, prop footprints and a character's feet (`keepOut`, `where`).
 - Builders for one-off props: `rock`, `pebbles`, `tuft`, `flowers`, `fern`, `mushrooms`, `twig`, `stump`, `shrub`, `reeds`.
 
+## New assets: research, then build in our style (house rule, 2026-11-11)
+When a short needs things no kit has (Onoda: jungle plants, a 1940s Japanese soldier, a 1970s backpacker, a small
+plane, leaflets), research them and build our own voxel / sprite versions. The existing kits are the style reference.
+1. **Inventory.** From the SCRIPT.md picture column list every needed asset. Check, in order: the kits in
+   `templates/pixel/` (desert, japan, outback, strasbourg, siberia, interior, scatter, weather), the converted library
+   (`public/pixel/vox/index.json`, 309 models), the sprite Look options (`sprite.ts`). Reuse or extend first.
+2. **Research the real thing** (WebSearch; photos, museum pages, specs; the time and place of the story) and write
+   `projects/<name>-short/ASSETS.md`: per asset its true size, materials and colours (mapped to our ramps), and the
+   2-3 TELLS that make it read at 5-20 screen px (a palm = arched fronds from one crown + a curved ringed trunk; a field
+   cap = neck flaps). Sources at the end. Research what is real; never copy a game's or a model maker's asset.
+3. **Build** a kit `templates/pixel/<place>.ts` with the house conventions: builders return a `VoxelGrid`, front +z,
+   VOX 0.09 m, true size against a 1.7 m sprite (`scale 2` only for big plants and buildings, as in siberia.ts),
+   colours ONLY from `palette.ts` ramps (add a 5-step hue-shifted ramp when a material is missing), per-cluster colour
+   noise (3+ voxels), no single-voxel detail that must read from far away. People and animals are sprites: new Look
+   options in `sprite.ts` (hats, packs, slung rifles...) or a `<animal>sprite.ts` in the 32x48 cell.
+4. **Match the style by comparison, not by eye alone.** Render a kit sheet: the new pieces on the short's ground in
+   its light, next to 2-3 APPROVED pieces of the same kind from older kits (a conifer next to a palm, a gumTree next
+   to a jungle tree) and a villager for scale, at an iso view and at the real shot distance. Check: same voxel size,
+   baked AO, value and saturation within the approved ramps, silhouette reads at shot size, true scale. Fix and
+   repeat; an Opus verifier signs it off.
+5. **Keep it.** The new kit goes into the repo (`templates/pixel/`), the README table and this file (the short's
+   section), so the next short starts with it.
+
 ## Proof of concept: PixelTest
 `templates/pixel/PixelTest.tsx`: 150 f, 1080x1920. A street of pixel-tiled houses, billboard trees and bushes,
 five of our characters (walking toward the lens, crossing, talking, a kid who cheers), sun shadows, fog, a camera
@@ -310,6 +337,10 @@ and on a half-res still of every shot. Most of these were found in review, not b
 - [ ] **Ground planes never cover another surface.** Layer surfaces with small y offsets (0.01-0.02 m). Twice a big
       plane hid water: the town dirt covered the Hiroshima river, the railway paddies covered Nagasaki's bay.
 
+**Assets**
+- [ ] **Every story object exists and is researched.** ASSETS.md lists each new asset with size, colours, tells and
+      sources; the kit sheet next to approved pieces was signed off before the shot stills.
+
 **Sky and ground**
 - [ ] **No empty sky, no crowded sky.** Every eye-level shot with sky has a weather preset chosen for a reason (record
       or mood); amounts as in "Sky, weather and particles"; nothing in the sky crosses the subject's head.
@@ -350,6 +381,14 @@ and on a half-res still of every shot. Most of these were found in review, not b
 - [ ] **A vertical frame is narrow**: at fov 44 it is only about +-13 deg wide. A subject 25 deg off the look line is
       out of frame (Emu War hook: gunner and emus missed twice). Aim the look point so the subject sits within ~6 deg
       of the centre line; spread crowds along the view direction, not across it.
+- [ ] **Two-shots: distance from the frame width.** Half-width = d * tan(vfov/2) * 9/16 (~0.2 d at fov 40); people at
+      +-0.8 m need d >= ~7 m (Onoda: four two-shots cut at the edges at 5 m).
+- [ ] **Walking paths through instanced forests are cleared.** Characters walked straight through a jungle trunk
+      (review, Onoda 0:16): keep the forest (and big scatter) out of every walk path, not only away from the lenses.
+- [ ] **Speech needs a visible source and a target.** A man with a raised arm 13 m away did not read as "calling
+      through a loudspeaker" (review, Onoda 0:29): put the speaker at a readable size (~10 m), give him the object
+      (megaphone at the mouth), aim him at who he is calling, and keep props from poking out behind heads.
+- [ ] **Iso: nothing tall between the camera and the target** (jungle trees hid the subject at the bottom of the frame).
 - [ ] Every character fully in frame (check the frame edges: heads were cut, a figure hid behind a lamp); nothing
       walks into the lens (a colleague did); the subject is not hidden by a foreground prop (a chair in front of the
       boss); the important background element is not blocked (new houses hid the Hiroshima cloud: aim down the
@@ -558,6 +597,35 @@ Science mystery with a natural disaster: the model for an event seen from severa
   boom (light first, sound later), glass shards, a shock ring + smoke for the airburst, snow fading in and out for
   "years passing". Sound: reindeer knees really click when they walk (a nice true detail for the herd).
 - Voice ran 73.8 s on the first pick: tempo x1.035 and gaps x0.85 at pick time (no new takes) -> 71.5 s.
+
+## Fifth full-length short: "The Soldier Who Didn't Know the War Ended" (Hiroo Onoda, 71 s, 2026-11-11)
+Installed: code `D:/remotion-shorts/src/videos/onoda/` (OnodaShort, entry `src/sandboxes/onoda/index.tsx`), project
+`D:/remotion-shorts/projects/onoda-short/` (SCRIPT.md with sources, ASSETS.md (the asset research), voice/,
+make_timing.py, shot_frames.py, sheet.py, audio/onoda_audio.py, NOTES.md). First short made with the new-asset rule,
+the weather kit, ground dressing and the emotion-led pace (2.7 w/s). History with a real person: the model for a
+story told over decades with several places and a small cast.
+- New kit `templates/pixel/tropics.ts` (Philippines 1944-74): `coconutPalm` (scale 2, curved ringed trunk, arched
+  fronds), `banana`, `bamboo` (scale 2), `jungleTree` (scale 2: buttress roots, umbrella crown, lianas),
+  `leafShelter`, `nipaHut`, `campfire`, `boat`, `plane(twin, ramp)` (scale 4), `tent` (flag draped), `loudspeaker`,
+  `flagStand` (Philippine flag), `hallWall` (capiz windows). Kit sheet: `TropicsKit.tsx` (new pieces next to a
+  Siberian spruce, an outback gum tree and the izba). New ramps `palm, jungle, bamboo, thatch, coco`. New scatter
+  builders `taro`, `litter` and biomes `jungle`, `beach`, `village`.
+- Sprite additions (sprite.ts): hat `fieldcap` (1940s Japanese army cap with neck flaps and a star), `rifle` (slung),
+  `pack` (backpack), `patched` (faded clothes), arm `"hold"` with `held: "paper" | "camera" | "sword" | "horn"` (both hands in
+  front of the chest; "horn" = a hand megaphone at the mouth; nothing is drawn in the back view). The texture cache key is the LOOK name, so give every look
+  variant (with or without a held item) its own key.
+- Lessons:
+  - **Two-shots in a vertical frame need distance.** The visible half-width at distance d is d * tan(vfov/2) * 9/16
+    (~0.2 d at fov 40). Two people at +-0.8 m need d >= ~7 m; at 5 m both were cut at the frame edges (four shots in
+    stills round 1) and at +-2 m both were out of frame entirely.
+  - **Tall trees on the camera side of an iso shot lean into the bottom of the frame** and hid the subject (the hiding
+    kid). Clear a wedge of forest between the iso camera and its target, or look in from the open side.
+  - Chatterbox read "December, nineteen forty-four" as "September" in all four takes; dropping the comma fixed it.
+    Always read the HEARD lines of the pick.
+  - At the new pace the first pick ran 74.7 s: gaps x0.7 and tempo x1.03 on the calm/light lines only (grave lines
+    and the ending untouched) gave 70.0 s at 2.73 w/s with no new takes.
+  - A death in the story without violence on screen: the men simply are not there after a short dip in the light;
+    the narration carries it.
 
 ## 2D assets -> voxels (Kenney packs and other 2D references)
 The 2D packs used so far are bundled in `assets/kenney/` (Kenney tiny-battle, tiny-ski, tiny-dungeon, rpg-urban, mini-dungeon, tiny-city,

@@ -140,7 +140,7 @@ export const sheetFrames = (sheet: THREE.Texture, cols: number, rows: number) =>
 // ---------------- our cast ----------------
 export type Facing = "front" | "side" | "back";
 export type Expr = "neutral" | "happy" | "talk" | "shock" | "sad" | "angry" | "smug" | "yawn";
-export type Hat = { kind: "cap" | "tophat" | "helmet" | "hood" | "bonnet" | "slouch"; ramp: RampName; band?: RampName };
+export type Hat = { kind: "cap" | "tophat" | "helmet" | "hood" | "bonnet" | "slouch" | "fieldcap"; ramp: RampName; band?: RampName };
 export type Look = {
   skin: RampName; hair: RampName; hairStyle: "short" | "long" | "bun" | "spiky" | "bald";
   top: RampName; bottom: RampName; shoes: RampName;
@@ -151,9 +151,17 @@ export type Look = {
   glasses?: boolean;
   /** a tie down the shirt front (front view) */
   tie?: RampName;
+  /** a rifle slung on the right shoulder (front: barrel up beside the arm; side/back: across the back) */
+  rifle?: boolean;
+  /** a backpack (side/back: the pack; front: two straps) */
+  pack?: RampName;
+  /** what the hands hold with arm "hold" (both hands in front of the chest) */
+  held?: "paper" | "camera" | "sword" | "horn";
+  /** faded, patched clothes (darker patches on the top and trousers) */
+  patched?: boolean;
 };
 /** frame: -1 = idle stand, 0..3 = walk (0/2 contact, 1/3 passing); blink 0..1 (> .5 = closed) */
-export type Pose = { facing: Facing; frame: number; expr?: Expr; blink?: number; mirror?: boolean; arm?: "down" | "up" | "point" | "both" | "left" };
+export type Pose = { facing: Facing; frame: number; expr?: Expr; blink?: number; mirror?: boolean; arm?: "down" | "up" | "point" | "both" | "left" | "hold" };
 
 export const VILLAGER: Look = { skin: "skin", hair: "hairBr", hairStyle: "short", top: "blue", bottom: "wood", shoes: "ink" };
 export const GUARD: Look = { skin: "skin", hair: "hairBk", hairStyle: "short", top: "red", bottom: "grey", shoes: "ink", hat: { kind: "helmet", ramp: "grey" }, belt: "ochre" };
@@ -212,6 +220,9 @@ export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
   const armSwing = side ? (f === 0 ? -3 : f === 2 ? 3 : 0) : 0;
   if (side) { p.limb(16, torsoTop + 1, 16 - armSwing, torsoTop + torsoLen - 2, 2, T[1]); p.rect(16 - armSwing, torsoTop + torsoLen - 1, 2, 2, S[2]); }
 
+  // ---- gear behind the body (side view): pack, rifle across the back
+  if (side && L.pack) { const Pk = RAMPS[L.pack]; p.rect(C - 9, torsoTop, 5, 10, Pk[2]); p.rect(C - 9, torsoTop, 5, 1, Pk[3]); p.rect(C - 9, torsoTop + 9, 5, 1, Pk[1]); p.rect(C - 10, torsoTop + 2, 1, 6, Pk[1]); }
+  if (side && L.rifle) { p.line(C - 7, torsoTop - 5, C + 1, torsoTop + torsoLen + 1, RAMPS.dwood[3]); p.line(C - 7, torsoTop - 6, C - 4, torsoTop, RAMPS.ink[2]); }
   // ---- torso (dress flares over the legs)
   const tHalf = side ? 4 : 5;
   for (let y = torsoTop; y < pantsTop + bob; y++) {
@@ -227,10 +238,22 @@ export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
     for (let o = 0; o < half; o++) p.sym(o, y, o === half - 1 ? T[1] : T[2]);
   }
   if (L.belt) p.rect(C - tHalf, pantsTop + bob - 2, tHalf * 2, 1, RAMPS[L.belt][2]);
+  if (L.patched) { const k = (x: number, y: number) => p.set(x, y, T[1]); k(C - 3, torsoTop + 4); k(C - 2, torsoTop + 4); k(C - 3, torsoTop + 5); k(C + 2, torsoTop + 8); k(C + 1, torsoTop + 9); p.set(C - 4, pantsTop + 5, B[0]); p.set(C - 3, pantsTop + 5, B[0]); p.set(C + 2, pantsTop + 2, B[0]); }
+  if (back && L.pack) { const Pk = RAMPS[L.pack]; p.rect(C - 5, torsoTop + 1, 10, 10, Pk[2]); p.rect(C - 5, torsoTop + 1, 10, 1, Pk[3]); p.rect(C - 4, torsoTop + 5, 8, 1, Pk[1]); }
+  else if (!side && L.pack) { const Pk = RAMPS[L.pack]; for (const x of [C - 4, C + 3]) p.rect(x, torsoTop, 1, torsoLen - 3, Pk[1]); }
+  if (back && L.rifle) { p.line(C + 5, torsoTop - 6, C - 5, torsoTop + torsoLen, RAMPS.dwood[3]); p.line(C + 5, torsoTop - 7, C + 3, torsoTop - 3, RAMPS.ink[2]); }
   if (!back && !side) p.sym(0, torsoTop, S[2]); // neck
 
   // ---- near arms
-  if (side) {
+  if (P.arm === "hold") {
+    const hy = torsoTop + 5;
+    if (side) { p.limb(15, torsoTop + 1, 16, hy, 2, T[2]); p.limb(16, hy, C + 6, hy, 2, T[2]); p.rect(C + 6, hy, 2, 2, S[3]); }
+    else { for (const s of [-1, 1]) { const x = s < 0 ? C - tHalf - 2 : C + tHalf; p.rect(x, torsoTop + 1, 2, 4, s < 0 ? T[3] : T[1]); } p.rect(C - 5, hy, 3, 2, T[2]); p.rect(C + 2, hy, 3, 2, T[1]); p.rect(C - 3, hy, 2, 2, S[3]); p.rect(C + 1, hy, 2, 2, S[3]); }
+    const hx = side ? C + 7 : C, W = RAMPS.white, K2 = RAMPS.ink, held = back ? undefined : L.held;
+    if (held === "paper") { if (side) { p.rect(hx - 1, hy - 5, 2, 6, W[3]); p.set(hx, hy - 3, W[1]); } else { p.rect(hx - 4, hy - 5, 8, 6, W[3]); p.hline(hx - 3, hx + 2, hy - 3, W[1]); p.hline(hx - 3, hx + 1, hy - 1, W[1]); } }
+    if (held === "camera") { if (side) { p.rect(hx - 1, hy - 3, 3, 4, K2[2]); p.set(hx + 2, hy - 2, RAMPS.grey[3]); } else { p.rect(hx - 3, hy - 3, 6, 4, K2[2]); p.rect(hx - 1, hy - 2, 2, 2, RAMPS.grey[3]); p.set(hx - 3, hy - 4, RAMPS.grey[4]); } }
+    if (held === "sword") { const a = side ? hx - 3 : hx - 9, b = side ? hx + 10 : hx + 8; p.hline(a, b, hy - 1, K2[2]); p.hline(a, b, hy, RAMPS.dwood[2]); p.set(side ? hx + 1 : hx - 3, hy - 2, RAMPS.ochre[3]); p.set(side ? hx + 1 : hx - 3, hy + 1, RAMPS.ochre[3]); }
+  } else if (side) {
     if (P.arm === "up" || P.arm === "both" || P.arm === "left") { p.limb(15, torsoTop + 1, 18, torsoTop - 5, 2, T[2]); p.rect(18, torsoTop - 7, 2, 2, S[3]); }
     else { p.limb(15, torsoTop + 1, 15 + armSwing, torsoTop + torsoLen - 2, 2, T[2]); p.rect(15 + armSwing, torsoTop + torsoLen - 1, 2, 2, S[3]); }
   } else {
@@ -243,6 +266,7 @@ export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
     }
   }
 
+  if (!side && !back && L.rifle) { p.line(C - 5, torsoTop, C + 4, torsoTop + torsoLen - 3, RAMPS.dwood[1]); p.rect(C + tHalf + 2, torsoTop - 6, 1, torsoLen + 3, RAMPS.dwood[3]); p.rect(C + tHalf + 2, torsoTop - 8, 1, 3, RAMPS.ink[2]); }
   // ---- head
   for (let r = 0; r < 14; r++) {
     const y = headTop + r, half = HEAD_HALF[r];
@@ -326,6 +350,21 @@ export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
     }
   }
 
+  // ---- a hand megaphone at the mouth (arm "hold", held "horn"): drawn over the face, the bell toward the viewer
+  if (P.arm === "hold" && L.held === "horn" && !back) {
+    const W = RAMPS.white, G = RAMPS.grey, Tt = RAMPS[L.top];
+    if (side) {
+      p.limb(16, torsoTop + 2, C + 5, mY + 1, 2, Tt[2]); p.rect(C + 4, mY, 2, 2, RAMPS[L.skin][3]);
+      for (let k = 0; k < 7; k++) { const h = 1 + Math.floor(k / 2); p.rect(C + 5 + k, mY - h, 1, 2 * h + 1, k === 6 ? G[3] : k < 2 ? G[2] : W[2]); }
+    } else {
+      for (const x of [C - 5, C + 3]) p.rect(x, mY + 1, 2, torsoTop + 5 - mY - 1, Tt[2]);
+      for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+        const d = Math.hypot(dx, dy); if (d > 4.2) continue;
+        p.set(C - 1 + dx + (dx > 0 ? 1 : 0), mY + dy, d < 1.6 ? RAMPS.ink[1] : d < 2.6 ? G[2] : d > 3.4 ? W[1] : W[2]);
+      }
+      p.rect(C - 6, mY + 1, 2, 2, RAMPS[L.skin][3]); p.rect(C + 4, mY + 1, 2, 2, RAMPS[L.skin][3]);
+    }
+  }
   // ---- hats
   if (L.hat) {
     const R = RAMPS[L.hat.ramp], band = L.hat.band ? RAMPS[L.hat.band][2] : null;
@@ -350,6 +389,13 @@ export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
         if (side) p.hline(C - 9, C + 8, headTop + 2, R[1]);
         else if (back) p.hline(C - 9, C + 8, headTop + 2, R[1]);
         else { p.hline(C - 6, C + 8, headTop + 2, R[1]); for (let r = -2; r < 3; r++) p.set(C + 7 - (r < 0 ? 0 : 0), headTop + r, R[1]); p.set(C + 6, headTop - 2, R[3] ?? R[2]); }
+        break;
+      }
+      case "fieldcap": {                                  // Japanese army field cap (1940s): soft crown, short peak, star, cloth neck flaps
+        for (let r = -1; r < 3; r++) for (let o = 0; o < (r < 0 ? 5 : 7); o++) p.sym(o, headTop + r, o === 6 ? R[1] : R[2]);
+        if (side) { p.rect(C + 3, headTop + 2, 4, 1, R[1]); for (let r = 3; r < 10; r++) for (let x = C - 7; x < C - 2; x++) p.set(x, headTop + r, x === C - 7 ? R[1] : R[2]); }
+        else if (back) { for (let r = 3; r < 11; r++) for (let o = 0; o < 7; o++) p.sym(o, headTop + r, o === 6 || r === 10 ? R[1] : R[2]); }
+        else { p.hline(C - 4, C + 3, headTop + 3, R[1]); for (let r = 3; r < 10; r++) p.sym(6, headTop + r, R[1]); p.set(C - 1, headTop, RAMPS.mustard[3]); p.set(C, headTop, RAMPS.mustard[3]); }
         break;
       }
       case "hood": case "bonnet":

@@ -108,6 +108,27 @@ export const reeds = (seed: number) => {
   return g;
 };
 
+/** taro / elephant-ear: 3-5 big heart-shaped leaves on long stalks (~0.8 m), the tell of a tropical forest floor */
+export const taro = (seed: number, ramp: RampName = "palm") => {
+  const g = new VoxelGrid(15, 10, 15), Q = R[ramp], rr = rnd(seed), n = 3 + Math.floor(rr() * 3);
+  for (let l = 0; l < n; l++) {
+    const a = (l / n) * Math.PI * 2 + rr() * 0.6, ca = Math.cos(a), sa = Math.sin(a), h = 5 + Math.floor(rr() * 3);
+    for (let y = 0; y < h; y++) g.set(Math.round(7 + ca * y * 0.35), y, Math.round(7 + sa * y * 0.35), Q[2]);
+    const lx = 7 + ca * (h * 0.35 + 2), lz = 7 + sa * (h * 0.35 + 2);
+    for (let u = -3; u <= 3; u++) for (let v = -2; v <= 3; v++) {
+      const k = Math.abs(u) / 3 + Math.max(0, v) / 3.5; if (k > 1.05 || (v < 0 && Math.abs(u) < 1)) continue;   // heart: notch at the stalk
+      g.set(Math.round(lx + ca * v - sa * u), h - (Math.abs(u) > 2 ? 1 : 0) + (v > 2 ? -1 : 0), Math.round(lz + sa * v + ca * u), u === 0 ? Q[2] : Math.abs(u) > 2 || v > 2 ? Q[4] : Q[3]);
+    }
+  }
+  return g;
+};
+/** fallen leaf litter: a scatter of flat brown / yellow leaves on a 12 x 12 patch */
+export const litter = (seed: number) => {
+  const g = new VoxelGrid(12, 1, 12), rr = rnd(seed), C = [R.thatch[1], R.thatch[2], R.peat[2], R.peat[3], R.palm[1]];
+  for (let k = 0; k < 16; k++) { const x = Math.floor(rr() * 11), z = Math.floor(rr() * 11), c = C[Math.floor(rr() * C.length)]; g.set(x, 0, z, c); if (rr() < 0.5) g.set(x + 1, 0, z, c); }
+  return g;
+};
+
 // ---------------------------------------------------------------- biome kits: what grows where, and how much
 type Item = { make: (seed: number) => VoxelGrid; per: number; clump: number; spread: number; scale?: [number, number]; big?: boolean };
 /** per = items per 100 m2 at density 1; clump = items per cluster (1 = scattered); spread = cluster radius (m) */
@@ -150,6 +171,29 @@ export const BIOMES: Record<string, Item[]> = {
     { make: (s) => rock(s, 3 + (s % 3), "stone"), per: 2, clump: 2, spread: 1.2, scale: [0.7, 1.4], big: true },
     { make: (s) => tuft(s, 4, "rye"), per: 6, clump: 4, spread: 1.0 },                           // dead grass poking through
     { make: (s) => twig(s, 12, "dwood"), per: 2.5, clump: 1, spread: 0 },
+  ],
+  jungle: [                                                                                    // Philippine lowland forest floor
+    { make: (s) => taro(s, "palm"), per: 6, clump: 3, spread: 1.6, big: true },
+    { make: (s) => fern(s, "palm"), per: 9, clump: 4, spread: 1.6, big: true },
+    { make: (s) => tuft(s, 6, "palm"), per: 18, clump: 5, spread: 1.5 },
+    { make: (s) => shrub(s, "jungle", s % 3 === 0 ? "red" : undefined), per: 4, clump: 3, spread: 1.4, big: true },
+    { make: (s) => litter(s), per: 14, clump: 3, spread: 1.4 },
+    { make: (s) => rock(s, 3 + (s % 3), "stone", true), per: 1.2, clump: 2, spread: 1.0, scale: [0.7, 1.3], big: true },
+    { make: (s) => twig(s, 10 + (s % 6), "wood"), per: 3, clump: 1, spread: 0 },
+    { make: (s) => mushrooms(s, false), per: 0.8, clump: 2, spread: 0.6 },
+  ],
+  beach: [
+    { make: (s) => pebbles(s, "coco"), per: 5, clump: 3, spread: 1.4 },                           // husks, shells, stones
+    { make: (s) => tuft(s, 4, "rye"), per: 6, clump: 4, spread: 1.4 },                            // beach grass at the edge
+    { make: (s) => twig(s, 16, "silver"), per: 1.5, clump: 1, spread: 0 },                        // driftwood
+    { make: (s) => rock(s, 3 + (s % 3), "stone"), per: 0.6, clump: 2, spread: 1.0, scale: [0.6, 1.2], big: true },
+  ],
+  village: [
+    { make: (s) => tuft(s, 4, "grass"), per: 14, clump: 4, spread: 1.2 },
+    { make: (s) => flowers(s, ["red", "mustard"], "palm"), per: 3, clump: 4, spread: 1.0 },       // hibiscus, santan
+    { make: (s) => pebbles(s, "earth"), per: 5, clump: 2, spread: 1.0 },
+    { make: (s) => taro(s, "palm"), per: 1.2, clump: 2, spread: 1.0, big: true },
+    { make: (s) => litter(s), per: 4, clump: 2, spread: 1.0 },
   ],
   town: [
     { make: (s) => pebbles(s, "stone"), per: 5, clump: 2, spread: 1.0 },

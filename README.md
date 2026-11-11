@@ -21,6 +21,7 @@ the starter clip in `templates/starter/` goes from script to the three delivery 
 | `templates/pixel/interior.ts` + `InteriorTest.tsx` | Cozy voxel interiors (style study 2): cutaway room, loft bed, sofa, rugs, shelves, lamps, plus the INTERIOR light preset |
 | `templates/pixel/weather.ts` + `WeatherTest.tsx` | Sky and weather (pixel clouds, presets from clear to storm, lightning, cloud shadows) and ambient particles (rain, snow, dust, fireflies, embers, leaves...) |
 | `templates/pixel/scatter.ts` | Ground dressing: rocks, grass tufts, flowers, ferns, twigs, shrubs, reeds, in biome kits, instanced |
+| `templates/pixel/tropics.ts` + `TropicsKit.tsx` | Philippines 1944-74 kit (Onoda): coconut palm, banana, bamboo, rainforest tree, lean-to, nipa hut, campfire, boat, planes, tent, loudspeaker, Philippine flag, ceremony wall; kit sheet next to approved pieces |
 | `templates/pixel/siberia.ts` + `deersprite.ts` | Siberia 1908 kit (Tunguska): conifers, fallen trunks, stripped poles, log izba, chum, jetty, observatory, reindeer |
 | `templates/pixel/cams.ts` | The two camera grammars, `eyeView()` and `isoView()`; Claude switches between them per shot (rules in SKILL.md) |
 | `templates/pixel/japan.ts` | 1940s Japan voxel kit: town houses, office block, shipyard, railway + train, office/home props, paper crane, mushroom cloud |

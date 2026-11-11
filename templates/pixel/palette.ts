@@ -65,6 +65,13 @@ const RAW = {
   // sky (weather.ts): fair-weather cloud (blue-grey base -> white sunlit top) and storm cloud (cumulonimbus, rain shafts)
   cloud:   ["#6a7896", "#96a2bc", "#c3cbdb", "#e4e9f1", "#fbfcfd"],
   storm:   ["#22263a", "#363b50", "#4f566c", "#737a8e", "#a2a7b4"],
+  // Philippine tropics (Onoda, Lubang 1944-74): palm fronds (a warm green, yellower in the light), the jungle canopy
+  // (deep blue-green), bamboo culms (yellow-green), dried nipa thatch, coconut-trunk grey. Big areas: steps 1-2.
+  palm:    ["#14261c", "#1f4128", "#356232", "#56863e", "#8cb054"],
+  jungle:  ["#0c1a16", "#14291f", "#1f3d29", "#2f5733", "#4d7840"],
+  bamboo:  ["#2a3218", "#4a5626", "#6f7c34", "#9aa648", "#c4c872"],
+  thatch:  ["#3c2a18", "#5e4426", "#86663a", "#a98a52", "#c8ad74"],
+  coco:    ["#2e2824", "#4a423a", "#6a5e50", "#8c7e6a", "#b0a28a"],
 } as const satisfies Record<string, Ramp>;
 
 export type RampName = keyof typeof RAW;
