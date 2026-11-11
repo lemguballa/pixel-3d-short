@@ -53,6 +53,18 @@ const RAW = {
   plaster: ["#5e5446", "#8c7e66", "#bcae8c", "#dccfae", "#efe6cc"],
   rye:     ["#4a4630", "#756e46", "#9e9662", "#bfb682", "#dbd4a6"],
   ergot:   ["#120a14", "#24142a", "#3a2240"],
+  // Central Siberia, 1908 (The Tunguska Event): dark spruce, lighter larch, weathered silver dead wood, bog peat, moss,
+  // snow, reindeer coat. Muted on purpose: big areas use steps 1-2 only.
+  taiga:   ["#101a17", "#1a2c24", "#26402f", "#385a3c", "#577650"],
+  larch:   ["#1e2a1c", "#2f4428", "#486032", "#647c42", "#8c9c5c"],
+  silver:  ["#2a2628", "#4a4644", "#6e6a64", "#958e84", "#bdb4a6"],
+  peat:    ["#1a1310", "#2e2118", "#463322", "#624a30", "#806444"],
+  moss:    ["#22261a", "#363e24", "#4e5830", "#6a7440", "#8c9256"],
+  snow:    ["#56607a", "#8a96ac", "#b8c4d2", "#dde4ec", "#f6f9fb"],
+  deer:    ["#1c1512", "#36281f", "#5a4331", "#82684f", "#bba98e"],
+  // sky (weather.ts): fair-weather cloud (blue-grey base -> white sunlit top) and storm cloud (cumulonimbus, rain shafts)
+  cloud:   ["#6a7896", "#96a2bc", "#c3cbdb", "#e4e9f1", "#fbfcfd"],
+  storm:   ["#22263a", "#363b50", "#4f566c", "#737a8e", "#a2a7b4"],
 } as const satisfies Record<string, Ramp>;
 
 export type RampName = keyof typeof RAW;

@@ -19,6 +19,9 @@ the starter clip in `templates/starter/` goes from script to the three delivery 
 | `templates/pixel/VoxGallery.tsx` | Engine check of one converted pack (inputProps `{"pack": "..."}`); sandbox entry `templates/sandbox_voxgallery_example.tsx` |
 | `templates/pixel/items.ts` + `ItemTest.tsx` | Small items: true-size voxels in the world, pixel sprites in hands (voxel fallback when a sprite is too small to read) |
 | `templates/pixel/interior.ts` + `InteriorTest.tsx` | Cozy voxel interiors (style study 2): cutaway room, loft bed, sofa, rugs, shelves, lamps, plus the INTERIOR light preset |
+| `templates/pixel/weather.ts` + `WeatherTest.tsx` | Sky and weather (pixel clouds, presets from clear to storm, lightning, cloud shadows) and ambient particles (rain, snow, dust, fireflies, embers, leaves...) |
+| `templates/pixel/scatter.ts` | Ground dressing: rocks, grass tufts, flowers, ferns, twigs, shrubs, reeds, in biome kits, instanced |
+| `templates/pixel/siberia.ts` + `deersprite.ts` | Siberia 1908 kit (Tunguska): conifers, fallen trunks, stripped poles, log izba, chum, jetty, observatory, reindeer |
 | `templates/pixel/cams.ts` | The two camera grammars, `eyeView()` and `isoView()`; Claude switches between them per shot (rules in SKILL.md) |
 | `templates/pixel/japan.ts` | 1940s Japan voxel kit: town houses, office block, shipyard, railway + train, office/home props, paper crane, mushroom cloud |
 | `templates/starter/` | **Start here for a new short**: the finished salty clip (scene, timing, voice plan, sound script, notes) |

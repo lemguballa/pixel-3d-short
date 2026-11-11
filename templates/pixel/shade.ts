@@ -9,12 +9,31 @@ export const TONE = {
   uShadeLift: { value: new THREE.Vector3() }, uLambert: { value: 0.35 }, uSideK: { value: 0.84 }, uTerm: { value: 0.2 },
   uBounce: { value: new THREE.Vector3() }, // warm bounce on shaded faces turned to the camera (golden only; day = 0)
   uSat: { value: 1 }, // world albedo saturation around its luminance (characters are not twoTone, so unaffected)
+  // drifting cloud shadows (weather.ts sets these; uCloudK = 0 = off): strength, offset (m, wind drift), noise scale
+  // (1 / cloud size in m), cover (0..1 share of the ground in shadow)
+  uCloudK: { value: 0 }, uCloudOff: { value: new THREE.Vector2() }, uCloudScale: { value: 1 / 60 }, uCloudCover: { value: 0.3 },
 };
 /** character-card uniforms (lighting.md 9.2 cardShade); world.ts keeps them in sync with LIGHTS for cardshade.ts */
 export const CHAR = {
   uCharTint: { value: new THREE.Vector3(1, 0.94, 0.92) }, uCharShade: { value: 0.86 }, uGrad: { value: 0.07 },
   uBodyGrad: { value: 0.2 }, uSideTint: { value: new THREE.Vector3(0.92, 0.9, 0.96) },
 };
+
+/** cloud shadow mask at a fragment (0 = sun, 1 = under a cloud): value-noise blobs in WORLD xz, stepped at 0.36 m so the
+ *  edge is a pixel staircase like everything else. Used by twoTone (world) and spriteshade (characters). */
+export const CLOUD_GLSL = /* glsl */ `
+uniform float uCloudK; uniform vec2 uCloudOff; uniform float uCloudScale; uniform float uCloudCover;
+float cH( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
+float cN( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
+  return mix( mix( cH( i ), cH( i + vec2( 1.0, 0.0 ) ), f.x ), mix( cH( i + vec2( 0.0, 1.0 ) ), cH( i + vec2( 1.0, 1.0 ) ), f.x ), f.y ); }
+float cloudShadow( vec3 viewPos ) {
+  if ( uCloudK <= 0.0 ) return 0.0;
+  vec3 wp = ( inverse( viewMatrix ) * vec4( -viewPos, 1.0 ) ).xyz;
+  vec2 q = ( floor( wp.xz / 0.36 ) * 0.36 + uCloudOff ) * uCloudScale;
+  float n = 0.55 * cN( q ) + 0.3 * cN( q * 2.03 + 7.1 ) + 0.15 * cN( q * 4.1 + 3.7 );
+  return step( 0.5 + 0.26 * ( 0.5 - uCloudCover ), n );   // fbm sits around 0.5 +- 0.12: threshold for ~uCloudCover
+}
+`;
 
 // directional light 0 = the sun = the only shadow caster (three sorts shadow-casting lights first). Only the
 // UNROLLED index 0 compiles the shadow block, so sunVis is written once.
@@ -27,6 +46,7 @@ if (!LFB.includes("directLight.color *= sunVis")) throw new Error("shade.ts: thr
 const TWO_TONE = /* glsl */ `
 #if NUM_DIR_LIGHTS > 0
 {
+  sunVis *= 1.0 - uCloudK * cloudShadow( vViewPosition );                    // drifting cloud shadows (weather.ts)
   vec3 sunV = directionalLights[ 0 ].direction;                               // view space, towards the sun
   vec3 upV = normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz );
   float ndl = max( dot( geometryNormal, sunV ), 0.0 );
@@ -41,7 +61,7 @@ const TWO_TONE = /* glsl */ `
 }
 #endif
 `;
-const DECL = "#include <common>\nuniform vec3 uLitCol; uniform vec3 uShadeCol; uniform vec3 uShadeLift; uniform float uLambert; uniform float uSideK; uniform float uTerm; uniform vec3 uBounce; uniform float uSat;";
+const DECL = "#include <common>\nuniform vec3 uLitCol; uniform vec3 uShadeCol; uniform vec3 uShadeLift; uniform float uLambert; uniform float uSideK; uniform float uTerm; uniform vec3 uBounce; uniform float uSat;\n" + CLOUD_GLSL;
 
 /** Lambert (or Phong: its specular term is kept, masked by the shadow) -> two-tone. Call once per material. */
 export function twoTone<T extends THREE.MeshLambertMaterial | THREE.MeshPhongMaterial>(m: T, liftK = 1): T {
@@ -52,7 +72,7 @@ export function twoTone<T extends THREE.MeshLambertMaterial | THREE.MeshPhongMat
       .replace("#include <lights_fragment_begin>", "float sunVis = 1.0;\n" + LFB)
       .replace("#include <lights_fragment_end>", "#include <lights_fragment_end>\n" + TWO_TONE);
   };
-  m.customProgramCacheKey = () => "twoTone5_" + liftK.toFixed(3);
+  m.customProgramCacheKey = () => "twoTone6_" + liftK.toFixed(3);
   return m;
 }
 

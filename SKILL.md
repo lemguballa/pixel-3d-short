@@ -39,7 +39,8 @@ are NOT used by the pixel pipeline; ignore them (lights.ts and cardshade.ts are 
 House rules:
 - No captions or labels in the video.
 - English only.
-- Voice: one narrator, ~3.1 words/s, performed with emotion that fits each beat (step 3).
+- Voice: one narrator at a natural, emotion-led pace (~2.6 words/s overall: slower for grave lines, a little quicker for
+  light ones; captions are added on top later and must stay readable), performed with emotion that fits each beat (step 3).
 - Jokes are researched real facts. No jokes about a real person's death; disputed events get every account, told neutrally.
 - Mix: the voice always wins and nothing overpowers anything else (step 8 targets).
 - Delivery: always separate. Picture + music + SFX in one file, the voice in another (step 11).
@@ -62,7 +63,8 @@ The Emu War is the benchmark for every short going forward. Its full source is i
   per sprite px, tilt-shift, ~5 of ~18 shots isometric (never two in a row), every shot creeping.
 - Match its process: stills sheet of every shot before rendering (several rounds), 1 fps overview after every render,
   versions/ archive, mix_check with shifted words.
-- Match its pacing and sound: ~213 words / ~70 s at ~3.1 w/s, a short own-synth score that follows the beats
+- Match its sound: a short own-synth score that follows the beats (its pacing, ~213 words at ~3.1 w/s, is now too
+  fast: use the pace in step 3, ~170 words for ~70 s),
   (stings on punchlines), real-world SFX for every action.
 Details: section "Second full-length short: The Emu War" below.
 
@@ -102,7 +104,7 @@ sound in `D:/remotion-shorts/projects/<name>-short/`, renders in `D:/remotion-sh
 1. **Topic and facts.** Pick one surprising true story with a physical cause and effect (it should be visual), plus
    a simple everyday analogy that explains it. Pixel shorts suit game-like beats (a quest, a race, a heist), but the
    story stays a true one. Write the facts with their source at the top of `SCRIPT.md` (`templates/SCRIPT_example.md`).
-2. **Script** (~3.1 words/s, about 170-215 words, 55-72 s). Beat formula (proven on the earlier shorts):
+2. **Script** (~2.6 words/s overall, about 145-185 words, 55-72 s; aim ~170). Beat formula (proven on the earlier shorts):
    - **Hook:** the absurd fact in one line ("Seventy-four soldiers knocked down an iron bridge just by walking across it.").
    - **Setting:** year, place, pride.
    - **Action:** escalation over three or four beats, each a little bigger.
@@ -128,8 +130,19 @@ sound in `D:/remotion-shorts/projects/<name>-short/`, renders in `D:/remotion-sh
    - The venv: `python -m venv D:/venvs/chatterbox`, then `pip install torch==2.6.0 torchaudio==2.6.0 --index-url
      https://download.pytorch.org/whl/cu124`, then `pip install chatterbox-tts "setuptools<81"`. Set `HF_HOME=D:/hf-cache`
      so the model weights (several GB) do not land on C:.
-   - Pace: ~3.1 words/s overall, including pauses. Leave longer gaps at turns in the story. Chatterbox reads slowly
-     (~2.5 words/s): tempo ~1.2 on light lines, ~1.08 on grave ones.
+   - **Pace follows the feeling** (house rule since 2026-11-11; 3.1 w/s sounded rushed and flashed the captions by).
+     Target words/s per line, pauses included, by the feeling marked in SCRIPT.md:
+
+     | Feeling | words/s | gap after (s) | tempo (Chatterbox) |
+     |---|---|---|---|
+     | grave, hushed, eerie, awed, sad | 2.1-2.4 | 0.6-1.0 | 1.0-1.05 |
+     | calm, explaining, setting the scene | 2.5-2.7 | 0.4-0.6 | 1.05-1.1 |
+     | light, amused, brisk, curious | 2.7-2.9 | 0.3-0.45 | 1.1-1.15 |
+     | excited, alarm (a short burst only) | 2.9-3.1 | 0.25-0.35 | 1.15 |
+
+     Overall ~2.6 w/s. The hook may be a little brisker; the last line is always slow with a long tail. Leave the
+     longest gaps at the turns (before the snap, after the reveal, before the twist). Chatterbox at tempo 1.0 reads
+     ~2.5 w/s. If the short runs long, cut words, never speed the read up past these targets.
    - Emotion: never one flat read. Listen to a test line before the full take. Whisper is given the line as a hint,
      so a clean score does not prove a good read: listen.
    - Hand-fix word timings in words.json if needed. Everything is timed to words.json: `make_timing.py` turns it
@@ -146,7 +159,9 @@ sound in `D:/remotion-shorts/projects/<name>-short/`, renders in `D:/remotion-sh
 5. **World.** Geometry as in `build.ts` (boxes, gables, slabs; Kenney kit props are fine as SHAPES but give them
    pixel tiles, not their own colormap). Materials: `twoTone(new MeshLambertMaterial({ map: tiled(tile, wM, hM) }))`.
    - Use `TONE.uTerm` ~0.02 (hard terminator): a pixel face is lit or shaded, no soft roll-off.
-   - Sky: gradient dome via `untone()`, plus pixel cloud billboards (to add) rather than painted HD clouds.
+   - Sky: gradient dome via `untone()` + the weather kit (`weather.ts`): pixel clouds, cloud shadows, particles. See
+     "Sky, weather and particles". Never an empty sky; never a crowded one.
+   - Ground: dress every set with `scatter.ts` (rocks, grass tufts, flowers, ferns, twigs...). See "Ground dressing".
    - Water: alternate `waterTile(0/1)` at ~4 fps (`stepFrame(t, 2, 4)`).
 6. **Characters.** `charFrame(key, look, pose)` returns a cached nearest-filtered texture; put it on a yaw-only
    billboard (`PlaneGeometry(SPR_W*PX_M, SPR_H*PX_M)` translated up by half its height) with `spriteMaterial()` and
@@ -197,6 +212,41 @@ sound in `D:/remotion-shorts/projects/<name>-short/`, renders in `D:/remotion-sh
     - `<name>_full.mp4`: everything together, for reviewing.
     - To replace the voice: `python scripts/swap_voice.py <name>_no_voice.mp4 <name>_voice.wav new.wav out.mp4`.
       A new take must keep the same timing, because picture and ducking follow words.json.
+
+## Sky, weather and particles (`templates/pixel/weather.ts`, test: `WeatherTest.tsx`)
+The sky is part of every shot that shows it. Pick the weather per scene in SCRIPT.md (a "Sky" note per line or set),
+from the record first (what that day was really like: the Tunguska morning was clear and sunny), then from the mood.
+- Presets (`SKIES`): `clear` (only high wisps: for a record-clear day), `fair` (the default: 2-4 cumulus in view),
+  `partly` (4-8), `broken` (most of the sky, with gaps), `overcast` (a grey deck, flat light, no hard shadows), `storm`
+  (dark deck, cumulonimbus, lightning), `night` (stars), `nightCloudy`. `weatherLight(L, preset)` adjusts a short's
+  light preset (sky colours, contrast, fog) per shot; `hardShadows(preset)` = false under a deck (switch the sun's
+  castShadow off). `Weather.update()` returns `flash` (0..1) for lightning: add it to the light gain and the sky.
+- "Just right" (from the WeatherTest sheet, vertical frame, eye level, ~1/3 sky): clouds cover ~10-20 % of the visible
+  sky (fair), ~25-40 % (partly), ~50-70 % (broken). Clouds never sit behind a face or cross the subject's head; keep
+  the subject's part of the sky clean and put the weight in the other half of the frame.
+- Clouds are our own pixel sprites (cumulus, stratus, cirrus, cumulonimbus) from the `cloud` / `storm` ramps, lit from
+  the sun's side and hazed toward the horizon colour. A vertical frame sees ~7 % of the sky circle, so a preset's
+  counts are ~14x the clouds in view. Big clouds need more texture pixels (a 1.5 km cumulonimbus at 96 px turned into
+  blocks: keep ~5-8 m per texel); no painted rain shafts (they read as a barcode).
+- Iso shots never see the sky: there the weather shows as drifting cloud SHADOWS on the ground (`TONE.uCloud*`, set by
+  `Weather.update`; world materials and sprites both take them) and as particles around the look target.
+- Particles (`Particles.update(f, cam, kind, { center })`): rain, drizzle, snow, dust (sunlit motes), fireflies,
+  embers, ash, leaves, needles, pollen. ONLY when the story or the record calls for them (rain on the day it rained,
+  ash after a fire, dust in a sunbeam in a quiet interior), never as decoration on every shot. One particle pixel =
+  PX_M; they stay >= 4 m (rain streaks >= 7 m) from the lens. Eye level: `center: P.ahead(cam, 12)`; iso: the target.
+- The sky dome moves with the camera in update() (not onBeforeRender): see the DON'T REPEAT list.
+
+## Ground dressing (`templates/pixel/scatter.ts`)
+A ground texture alone reads bare, worst in iso shots and low eye-level shots (review: Tunguska 0:00-0:04). Dress every
+set with small voxel props in our palette, instanced:
+`new Scatter(root, vmat).fill({ center, radius }, "taiga", { seed, keepOut, lenses, where })`.
+- Biomes (`BIOMES`): `taiga` (moss tufts, berry shrubs, ferns, mossy rocks, twigs, mushrooms, small flowers), `bog`
+  (reeds, sedge, cotton grass), `meadow` (grass, flower patches, rocks, shrubs), `dry` (dry grass, pebbles, rocks,
+  shrubs), `desert`, `snow` (rocks, dead grass, sticks), `town` (pebbles, weeds at walls). Add a biome per new place.
+- Amounts: density 1 = right for iso; 0.6-1 for eye level. Clustered, never uniform (patches of flowers, groups of
+  rocks). Big items (rocks, shrubs, ferns) stay 7 m from every lens (`lenses`), small ones 3 m. Keep out of paths,
+  floors, water, prop footprints and a character's feet (`keepOut`, `where`).
+- Builders for one-off props: `rock`, `pebbles`, `tuft`, `flowers`, `fern`, `mushrooms`, `twig`, `stump`, `shrub`, `reeds`.
 
 ## Proof of concept: PixelTest
 `templates/pixel/PixelTest.tsx`: 150 f, 1080x1920. A street of pixel-tiled houses, billboard trees and bushes,
@@ -260,6 +310,13 @@ and on a half-res still of every shot. Most of these were found in review, not b
 - [ ] **Ground planes never cover another surface.** Layer surfaces with small y offsets (0.01-0.02 m). Twice a big
       plane hid water: the town dirt covered the Hiroshima river, the railway paddies covered Nagasaki's bay.
 
+**Sky and ground**
+- [ ] **No empty sky, no crowded sky.** Every eye-level shot with sky has a weather preset chosen for a reason (record
+      or mood); amounts as in "Sky, weather and particles"; nothing in the sky crosses the subject's head.
+- [ ] **No bare ground.** Every set is dressed (`scatter.ts`), clustered, clear of lenses, paths and feet; check the
+      iso shots and the low shots first.
+- [ ] **Particles only with a reason**, written next to the shot in SCRIPT.md.
+
 **Colour**
 - [ ] **No neon greens.** Large ground areas use ramp steps 1-2 only; the brightest steps (grass[3], water[3+]) are for
       small highlights. Neon grass happened twice (PixelTest street, the railway paddies at Yamaguchi 0:26; the darker
@@ -279,6 +336,15 @@ and on a half-res still of every shot. Most of these were found in review, not b
       onto the town, which in an iso view also moves it toward the lens). Steps (3-4 discrete sizes) are the alternative.
 - [ ] **Measure flicker, don't guess it**: % of pixels jumping > 40 levels between frames over the shot (v3 -> v4
       Hiroshima iso 1.76 % -> 0.21 %), plus a heat map of where they jump (it found the cloud and the rails).
+- [ ] **The sky dome must move with the camera in the SAME frame.** The scenes copy the camera position into the
+      sky in `onBeforeRender`, which is one frame late. On a cut between sets farther apart than the sky radius
+      (1400 m) the lens sits outside the sky for one frame and the sky renders black (Tunguska: jetty x 2800 ->
+      taiga x 700, frame 1529; stills never show it, only a sequential render does). Fix: in `update()`, after
+      placing the camera, `sky.position.copy(cam.position); sky.updateMatrixWorld()` (Tunguska.tsx). Or keep sets
+      within ~1000 m of each other.
+- [ ] **Instanced fields ignore cameras.** Hundreds of trunks/trees placed by a grid will lie across some lens. Keep
+      a list of lens points and skip every instance whose footprint (the whole SEGMENT for a fallen trunk) passes
+      within ~2.5 m of one (Tunguska `LENS`). Root plates and poles at the lens became huge blurred blobs.
 
 **Cameras and characters**
 - [ ] **A vertical frame is narrow**: at fov 44 it is only about +-13 deg wide. A subject 25 deg off the look line is
@@ -306,6 +372,15 @@ and on a half-res still of every shot. Most of these were found in review, not b
       into the ground frame; frame wide enough to show the layout (an iso shot that shows only water is wasted).
 - [ ] No static holds over ~1.5 s (every shot creeps); no mirror-flip "head shakes" (they read as jitter).
 - [ ] Never an all-isometric short (dead space); eye-level for people and feelings, iso for space and process.
+- [ ] **Long thin things pointing AT a low lens vanish** (seen end-on). To show "everything points at you", raise the
+      lens (~2.5 m) and look down along them so they read as converging lines (Tunguska hook).
+- [ ] **Check every directional motion against the words.** "Every tree pointing away from one spot" rendered with
+      the forest falling TOWARD the centre (a rotation sign error); the radial starburst read either way in three
+      stills rounds and was caught only in review. For any "away / toward / up / out" line, render a still where the
+      direction is unambiguous (mid-motion, the reference point in frame) and compare it to the line.
+- [ ] **Directions on a rotated building rotate too.** The izba was placed at 180 deg, so "out of the window" is -z:
+      the glass first flew into the house.
+- [ ] **Props on a table are at true size** (a 0.8 m "rock" hid both scientists behind it).
 
 **Versions (always)**
 - [ ] Before every re-render, archive the current render in `out/<name>/versions/vN_<label>/` (full video + 1 fps
@@ -315,7 +390,8 @@ and on a half-res still of every shot. Most of these were found in review, not b
 
 **Voice and sound**
 - [ ] Spell out years and numbers in plan.json ("nineteen forty-five"): Chatterbox dropped "1945" in every take.
-- [ ] Expect ~2.5 words/s from Chatterbox; plan a tempo pass to ~3 words/s; keep within 55-72 s.
+- [ ] Pace by feeling (step 3 table), ~2.6 words/s overall; Chatterbox reads ~2.5 w/s at tempo 1.0. Long? Cut words,
+      don't speed up. Keep within 55-72 s (~145-185 words).
 - [ ] mix_check must pass; if the voice starts late, check with a shifted words.json (salty / yamaguchi `mixcheck/`).
 
 **Code hygiene (bugs that cost renders)**
@@ -421,7 +497,7 @@ NOTES.md). Use it as the model for a multi-location short (salty is the model fo
   - Ground planes of neighbouring sets overlap: the railway paddy plane covered Nagasaki's bay.
   - In a vertical frame, lay a diagram ALONG the frame (source far, motion toward the lens), not across it.
   - Chatterbox dropped "August 1945" in all four takes: spell numbers and years out in plan.json.
-  - Chatterbox reads ~2.5 words/s at plan tempo 1.15: expect to apply ~1.3x at pick time for ~3 words/s.
+  - Chatterbox reads ~2.5 words/s at plan tempo 1.15 (that short was pushed to ~3 w/s; the house pace is now ~2.6).
 
 ## Second full-length short: "The Emu War" (71 s, 2026-11-08)
 Source in this repo: `examples/emu/`; sheets `references/shorts/emu/`. Installed: code
@@ -464,6 +540,24 @@ for a European old-town short and for crowds that do something (dance).
   this). JS `%` is negative for negative indices (crashed the bundle).
 - Sound: music that follows the story (silence on "No music", a diegetic band that sags at the collapse, one bell
   for the ban). Full render ~6 min (2 chunks).
+
+## Fourth full-length short: "The Tunguska Event" (71.5 s, 2026-11-11)
+Installed: code `D:/remotion-shorts/src/videos/tunguska/` (TunguskaShort, entry `src/sandboxes/tunguska/index.tsx`),
+project `D:/remotion-shorts/projects/tunguska-short/` (SCRIPT.md with sources, voice/ (Kokoro bm_george ref),
+make_timing.py, shot_frames.py, sheet.py, audio/tunguska_audio.py, NOTES.md). Not yet copied into `examples/`.
+Science mystery with a natural disaster: the model for an event seen from several places and an explanation.
+- New kit `siberia.ts`: `conifer(seed, "spruce"|"larch"|"pine")` (scale 2), `fallenTrunk()` (bare grey trunk + root
+  plate, root at x = 0), `poleTree()` (stripped standing trunk), `izba()` (log house, carved window frames, porch),
+  `poleFence()`, `labaz()` (storehouse on stilts), `woodpile()`, `chum()` (Evenki conical tent), `jetty()`,
+  `obsBase()` + `obsDome()` + `telescope()`, `hill()`, `boardWall()` (chalkboard, no text), `table()`, `spaceRock()`.
+  New sprite `deersprite.ts` (reindeer, 48 x 40 cell, same PX_M). New ramps `taiga, larch, silver, peat, moss, snow, deer`.
+- Forests and the fallen zone are `InstancedMesh` (a few shared geometries, thousands of instances, ~5 s per still);
+  the falling forest rewrites ~800 instance matrices per frame (a front racing outward, each tree tipping away from
+  the centre with an accelerating fall; the centre trees swap to stripped poles).
+- Effects: a fireball (HDR glow sprite + a trail of puffs), a white flash overlay, then ~0.5 s near-silence before the
+  boom (light first, sound later), glass shards, a shock ring + smoke for the airburst, snow fading in and out for
+  "years passing". Sound: reindeer knees really click when they walk (a nice true detail for the herd).
+- Voice ran 73.8 s on the first pick: tempo x1.035 and gaps x0.85 at pick time (no new takes) -> 71.5 s.
 
 ## 2D assets -> voxels (Kenney packs and other 2D references)
 The 2D packs used so far are bundled in `assets/kenney/` (Kenney tiny-battle, tiny-ski, tiny-dungeon, rpg-urban, mini-dungeon, tiny-city,
