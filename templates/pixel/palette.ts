@@ -72,6 +72,15 @@ const RAW = {
   bamboo:  ["#2a3218", "#4a5626", "#6f7c34", "#9aa648", "#c4c872"],
   thatch:  ["#3c2a18", "#5e4426", "#86663a", "#a98a52", "#c8ad74"],
   coco:    ["#2e2824", "#4a423a", "#6a5e50", "#8c7e6a", "#b0a28a"],
+  // Kamakura Japan, a mountain stream in autumn (Masamune vs. Muramasa): gold maple / ginkgo leaves (orange-gold, never
+  // a deep red: no red may read as blood near a blade), cedar (sugi) blue-green, indigo (aizome) cloth, blade steel with a
+  // white temper line, mountain-stream teal (the water tint), stream trout (olive back, silver flank, pale spots).
+  momiji:  ["#4e2a16", "#80461c", "#b46e26", "#dc9a34", "#f2c95c"],
+  sugi:    ["#0e1a17", "#16291f", "#21392a", "#2f4c35", "#466645"],
+  indigo:  ["#0e1226", "#1a2244", "#28366a", "#3c5290", "#6a82b4"],
+  steel:   ["#262a34", "#4e5462", "#828a9a", "#b8c0cc", "#e6ecf4"],
+  stream:  ["#0a2228", "#103a3e", "#1a5a58", "#2e7e72", "#6aae9c", "#c6e6da"],
+  trout:   ["#1c221e", "#343e32", "#56604a", "#8a927c", "#c0c6b8", "#eceee6"],
 } as const satisfies Record<string, Ramp>;
 
 export type RampName = keyof typeof RAW;

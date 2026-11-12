@@ -33,7 +33,7 @@ are NOT used by the pixel pipeline; ignore them (lights.ts and cardshade.ts are 
 - Script, voice and sound: `D:/remotion-shorts/projects/<name>-short/`. Keep every project file on D:, never in the home folder on C:.
 - Style research: `references/`: `STYLE_BIBLE.md`, `ours/` (engine tests), `shorts/<name>/` (stills sheets and the
   final 1 fps overview of the three finished shorts: what the locked look looks like in production).
-- Finished shorts as working examples: `examples/<name>/` (yamaguchi, emu, dancing, weinsberg, spurs; README there).
+- Finished shorts as working examples: `examples/<name>/` (yamaguchi, emu, dancing, weinsberg, spurs, blades; README there).
 - Bundled assets: `assets/` (Kenney CC0 source packs, the converted voxel library, the Voxel Desert Town pack; README there).
 
 House rules:
@@ -186,7 +186,8 @@ sound in `D:/remotion-shorts/projects/<name>-short/`, renders in `D:/remotion-sh
    - Sky: gradient dome via `untone()` + the weather kit (`weather.ts`): pixel clouds, cloud shadows, particles. See
      "Sky, weather and particles". Never an empty sky; never a crowded one.
    - Ground: dress every set with `scatter.ts` (rocks, grass tufts, flowers, ferns, twigs...). See "Ground dressing".
-   - Water: alternate `waterTile(0/1)` at ~4 fps (`stepFrame(t, 2, 4)`).
+   - Water: translucent water from `water.ts` (absorption by depth, caustics, a fresnel surface, underwater and
+     over-under shots; see "Water"). The old flat `waterTile(0/1)` at ~4 fps is only for far, unimportant water.
 6. **Characters.** `charFrame(key, look, pose)` returns a cached nearest-filtered texture; put it on a yaw-only
    billboard (`PlaneGeometry(SPR_W*PX_M, SPR_H*PX_M)` translated up by half its height) with `spriteMaterial()` and
    `spriteDepth()` as `customDepthMaterial` so the sun casts the sprite's silhouette.
@@ -859,6 +860,56 @@ without questions (script auto-approved by the user).
     the global `t` threw the cart out of frame. Keep one clock per shot.
   - The QA pop list + a 6-frame sheet around every unplanned pop finds these in minutes; check every one.
   - cfg 0.3 from the first take gave 2.54 w/s straight away with the George ref (no regeneration needed).
+
+## Eighth full-length short: "Masamune vs. Muramasa" (a legend, 72 s, 2026-11-13)
+Installed: code `D:/remotion-shorts/src/videos/blades/` (BladesShort, entry `src/sandboxes/blades/index.tsx`), project
+`D:/remotion-shorts/projects/blades-short/` (SCRIPT.md, ASSETS.md, voice/, make_timing.py, shot_frames.py, sheet.py,
+audio/blades_audio.py, NOTES.md). **The model for water (translucent, underwater, over-under shots) and for a score
+built on a real musical tradition.** A legend told as one ("the story goes"), with the twist that the two smiths
+lived ~200 years apart.
+- New engine part `templates/pixel/water.ts` + `WATER` / `WATER_GLSL` in shade.ts (see "Water" below).
+- New kit `templates/pixel/kamakura.ts` (Japan c. 1300): `maple` (autumn gold, scale 2), `sugi` (cedar, scale 2),
+  `forgeHut(seed, ruin)` (thatched smithy, glowing hearth, shimenawa; ruin = abandoned), `tachi(wrap)` (fine, tip down,
+  edge +x), `leaf(seed, half)` (fine, whole or one half), `torii`, `bonsai` + `twigCut` (fine), `engawa`, `swordStand`,
+  `andon`, `roomWall`. New sprite `fishsprite.ts` (`fishFrame`: a stream char, side / front / back, 6-frame swim;
+  billboard CENTRED, not on its soles). Sprite.ts: hats `eboshi`, `hachimaki`, `kasa`, hairStyle `topknot`, Look
+  `collar` (kimono crossed collar) and `kesa` (monk's band). Ramps `momiji, sugi, indigo, steel, stream, trout`.
+  Particle kind `momiji` (gold-only falling leaves).
+- Lessons:
+  - **Blood rule with a "cut" story**: leaves are cut on screen; the fish never is. The underwater shot cuts away
+    0.3 m before the fish reaches the blade, to the monk's closed eyes; the sound drops to the water alone. No red near
+    a blade: autumn maples are orange-gold, never crimson.
+  - **Underwater sprites blow up**: a fish 1.5-2 m from an underwater lens reads 40-60 screen px per sprite px. Keep
+    swimming sprites >= ~3.5 m from the lens and route them BEHIND the subject, never toward the lens.
+  - **Ripple normals must stay gentle** (uRipple ~0.5): steep ones (2.2) flipped patches of the underside into Snell's
+    window (the world above showed through in blotches) and made the top side glitter in patches. Debug a surface by
+    forcing its colour (red below / blue above) and then its alpha.
+  - Over-under: the lens 2 cm above the surface, the surface hidden (`port`), a meniscus strip on the waterline; the
+    lower half gets its water tint from the same absorption formula. A stepping stone near the start point put the
+    lens inside it: check every over-under lens against props at u = 0, 0.5 and 1.
+  - Chatterbox at cfg 0.18-0.22 still read hushed lines at 3.3 w/s; the fix was tempo 0.88-0.92 at pick time plus
+    cutting 6 words (the first pick ran 75 s). Unhinted Whisper heard "Masamoonay" (the plan spelling) as "Masamune".
+- Sound: a mountain stream bed (never gated), underwater = a low muffled roar, steel ticks for leaves, a knock as each
+  blade sets, the snip. Score in the IN scale (D Eb G A Bb) for Muramasa and the YO scale (D E G A B) for Masamune:
+  synth koto (harmonic pluck + tsume click + oshide bend), shakuhachi (breath + meri slide up into the note + late
+  vibrato), sho-like cluster pads, taiko, one temple bell (bonsho: beating inharmonic pairs) for the verdict, a soft
+  band-limited square-wave double on the koto for the pixel feel. Music under water is low-passed. Music -26.6 LUFS
+  before ducking, duck -9 dB (p5 8.5 LU): the score is heard in the gaps without crossing the voice.
+
+## Water (translucent, since 2026-11-13: `water.ts`; use instead of the old flat blue tiles)
+- `setWater({ y, min, max, col, abs, caust, steps }, t)` every frame (or `setWater(null)`): turns on the absorption in
+  EVERY twoTone material and sprite: colour * T + col * (1 - T), T = exp(-abs * L), L = the length of the view ray
+  under the surface inside the box. Shallow beds show through, deep water tints, a lens under the surface sees the
+  underwater world (no fog needed: push the scene fog far away while under), and caustics drift on the bed.
+  Clear mountain stream: abs (0.48, 0.17, 0.15), col #1f5652; murkier rivers: raise abs. steps = depth bands (12-14).
+- `new WaterSurface(root, w, d, centre)` + `surf.update({ top, hor, sunDir, flow, t, port, deep })` +
+  `surf.setObstacles([[x, z, r, k], ...])` (V-wakes behind blades, rocks, posts). Above: stepped fresnel, rare sun
+  glints, sparse foam flecks; below: Snell's window (bright, the world above seen through it), total internal
+  reflection outside it (a dim stepped mirror colour `deep`).
+- `Shafts` for light shafts when the lens is under. Over-under shots: lens 1-2 cm above the surface, `port: true`,
+  plus a meniscus strip on the waterline (Blades.tsx). Sky, glints and foam stay on the world-pixel grid (PX_M).
+- Build the bed as real terrain (0.09 m voxels in and near the channel) and dress it: pebbles, boulders, submerged
+  rocks. A flat bed under clear water looks empty.
 
 ## 2D assets -> voxels (Kenney packs and other 2D references)
 The 2D packs used so far are bundled in `assets/kenney/` (Kenney tiny-battle, tiny-ski, tiny-dungeon, rpg-urban, mini-dungeon, tiny-city,

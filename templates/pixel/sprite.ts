@@ -173,9 +173,9 @@ export type Expr = "neutral" | "happy" | "talk" | "shock" | "sad" | "angry" | "s
  *  as a helmet frame); kettle: the iron "kettle hat" of foot soldiers and militia (c. 1250-1450): a round crown with
  *  a wide brim; greathelm: the flat-topped great helm of knights c. 1300 (covers the whole head, an eye slit, breaths;
  *  no face shows: use it for knights in action, a mail coif = hood "grey" when the face must act) */
-export type Hat = { kind: "cap" | "tophat" | "helmet" | "hood" | "bonnet" | "slouch" | "fieldcap" | "crown" | "nasal" | "veil" | "kettle" | "greathelm"; ramp: RampName; band?: RampName };
+export type Hat = { kind: "cap" | "tophat" | "helmet" | "hood" | "bonnet" | "slouch" | "fieldcap" | "crown" | "nasal" | "veil" | "kettle" | "greathelm" | "eboshi" | "hachimaki" | "kasa"; ramp: RampName; band?: RampName };
 export type Look = {
-  skin: RampName; hair: RampName; hairStyle: "short" | "long" | "bun" | "spiky" | "bald";
+  skin: RampName; hair: RampName; hairStyle: "short" | "long" | "bun" | "spiky" | "bald" | "topknot";
   top: RampName; bottom: RampName; shoes: RampName;
   hat?: Hat; beard?: boolean; dress?: boolean; kid?: boolean; belt?: RampName;
   /** white bandages on the character's LEFT side (viewer's right in front view): head wrap, cheek pad, left arm */
@@ -202,6 +202,10 @@ export type Look = {
    *  "up", levelled forward with side-view arm "mid" / "point". goedendag = a heavy club with an iron spike (Flemish
    *  militia 1302); pike = a long spear (the shaft runs off the top of the cell); spade = a digging spade (blade down) */
   weapon?: "goedendag" | "pike" | "spade";
+  /** kimono: the crossed collar (left over right) in this ramp, with the white under-collar showing at the neck */
+  collar?: RampName;
+  /** a Buddhist monk's kesa: a band from the left shoulder across to the right hip (front / back), a strap in side view */
+  kesa?: RampName;
 };
 /** frame: -1 = idle stand, 0..steps-1 = walk/run cycle (0 = contact, steps/4 = passing); blink 0..1 (> .5 = closed).
  *  Motion fields (driven by motion.ts; SKILL.md "Character motion"). All are whole-pixel changes to the SAME drawing,
@@ -325,6 +329,16 @@ export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
   else if (!side && L.pack) { const Pk = RAMPS[L.pack]; for (const x of [C - 4, C + 3]) p.rect(x, torsoTop, 1, torsoLen - 3, Pk[1]); }
   if (back && L.rifle) { p.line(C + 5, torsoTop - 6, C - 5, torsoTop + torsoLen, RAMPS.dwood[3]); p.line(C + 5, torsoTop - 7, C + 3, torsoTop - 3, RAMPS.ink[2]); }
   if (L.apron && !back) { const Ap = RAMPS[L.apron]; const x0 = side ? C : C - 4, w = side ? 3 : 8; p.rect(x0, torsoTop + 4, w, pantsTop + bob - torsoTop - 4 + 6, Ap[3]); p.rect(x0, torsoTop + 4, w, 1, Ap[2]); if (!side) p.rect(x0, pantsTop + bob + 5, w, 1, Ap[2]); }
+  if (L.collar && !back) {                                                    // kimono collar: left panel over right, white under-collar
+    const Co = RAMPS[L.collar], W0 = RAMPS.white;
+    if (side) { p.line(C + 2, torsoTop, C - 1, torsoTop + 6, Co[3]); p.set(C + 3, torsoTop, W0[2]); }
+    else for (let k = 0; k < 6; k++) { p.set(C + 1 - k, torsoTop + k, Co[3]); p.set(C - 2 + k, torsoTop + k, Co[3]); if (k < 2) { p.set(C - 1, torsoTop + k, W0[2]); p.set(C, torsoTop + k, W0[2]); } }
+  }
+  if (L.kesa) {                                                              // the monk's kesa band
+    const Ks = RAMPS[L.kesa];
+    if (side) p.rect(C - 1, torsoTop, 2, pantsTop + bob - torsoTop + 2, Ks[2]);
+    else for (let y = torsoTop; y < pantsTop + bob + 3; y++) { const x = Math.round(C + 4 - ((y - torsoTop) * 9) / (pantsTop + bob + 3 - torsoTop)) + (back ? 0 : 0); const xx = back ? 2 * C - 1 - x : x; p.set(xx, y, Ks[3]); p.set(xx - 1, y, Ks[2]); p.set(xx + 1, y, Ks[2]); }
+  }
   if (!back && !side) p.sym(0, torsoTop, S[2]); // neck
 
   // ---- near arms
@@ -412,6 +426,11 @@ export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
       }
       if (L.hairStyle === "spiky") for (const o of [0, 2, 4]) { p.sym(o, headTop - 2, H[2]); }
       if (L.hairStyle === "bun") p.ell(side ? C - 6 : C - 0.5, headTop - 2, 2.5, 2, H[2]);
+      if (L.hairStyle === "topknot") {                                   // Edo chonmage: shaved pate, the folded knot on top
+        for (let r = 0; r < 3; r++) for (let o = 0; o < HEAD_HALF[r] - 1; o++) p.sym(o, headTop + r, r === 0 ? S[3] : S[3]);
+        if (side) { p.rect(C - 3, headTop - 1, 6, 2, H[2]); p.set(C + 2, headTop - 1, H[1]); }
+        else p.rect(C - 1, headTop - 2, 2, 3, H[2]);
+      }
       p.set(C - 3, headTop, H[3]); p.set(C - 2, headTop, H[3]);
     } else if (L.hairStyle === "long") for (let r = 12; r < 18; r++) for (let o = 0; o < 6; o++) p.sym(o, headTop + r, H[o === 5 ? 1 : 2]);
   }
@@ -549,6 +568,25 @@ export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
           for (let y = headTop + 9; y < headTop + 12; y += 2) p.hline(side ? C + 3 : C + 2, side ? C + 5 : C + 4, y, RAMPS.ink[1]);   // breaths
         }
         if (band) p.hline(C - 7, C + 6, headTop + 7, band);
+        break;
+      }
+      case "eboshi": {                                   // Heian-Kamakura eboshi: a tall black lacquered cap, the top folded back
+        const hw = [3, 3, 4, 4, 4, 5, 5, 6, 6, 6];                // rows headTop-8 .. headTop+1
+        for (let r = -8; r < 2; r++) { const h = hw[r + 8], dx = side ? Math.round((r + 8) < 4 ? -(4 - (r + 8)) * 0.5 : 0) : 0;
+          for (let o = 0; o < h; o++) { p.set(C - 1 - o + dx, headTop + r, o === h - 1 ? R[0] : R[1]); p.set(C + o + dx, headTop + r, o === h - 1 ? R[0] : r < -5 ? R[2] : R[1]); } }
+        if (!side && !back) { p.hline(C - 2, C + 1, headTop - 6, R[0]); p.set(C - 3, headTop - 7, R[2]); }   // the crease / fold
+        if (side) { p.set(C - 4, headTop - 8, R[2]); p.set(C - 3, headTop - 8, R[2]); }
+        break;
+      }
+      case "hachimaki": {                                // a cloth headband tied at the back
+        for (let o = 0; o < 7; o++) p.sym(o, headTop + 3, o === 6 ? R[1] : R[3]);
+        if (side) { p.set(C - 8, headTop + 3, R[2]); p.set(C - 9, headTop + 4, R[2]); p.set(C - 8, headTop + 5, R[1]); }
+        else if (back) { p.rect(C - 1, headTop + 3, 2, 2, R[2]); p.set(C - 2, headTop + 5, R[1]); p.set(C + 1, headTop + 6, R[1]); }
+        break;
+      }
+      case "kasa": {                                     // a woven sedge hat: a wide low cone
+        const hw = [2, 4, 6, 8, 10, 11];
+        for (let r = -3; r < 3; r++) for (let o = 0; o < hw[r + 3]; o++) p.sym(o, headTop + r, o === hw[r + 3] - 1 ? R[1] : (o + r) % 3 === 0 ? R[3] : R[2]);
         break;
       }
       case "hood": case "bonnet":

@@ -35,6 +35,46 @@ float cloudShadow( vec3 viewPos ) {
 }
 `;
 
+/** Translucent water (water.ts, first used by "Masamune vs. Muramasa"). Every world material and sprite tints its
+ *  final colour by the length of the view ray that runs UNDER the water plane (uWaterY) inside the water box
+ *  (uWaterMin / uWaterMax, world xz): T = exp(-uWaterAbs * L) per channel (red dies first), colour = colour * T +
+ *  uWaterCol * (1 - T). So shallow beds read clear, deep water turns blue-green, a camera under the surface sees
+ *  everything through water (it IS the underwater fog) and an over-under frame gets both halves from one formula.
+ *  Fragments under the surface also lose light with their depth and get stepped, drifting caustics (world-pixel grid).
+ *  uWaterK = 0 switches it all off (every other short renders exactly as before). */
+export const WATER = {
+  uWaterK: { value: 0 }, uWaterY: { value: 0 }, uWaterMin: { value: new THREE.Vector2(-1, -1) }, uWaterMax: { value: new THREE.Vector2(1, 1) },
+  uWaterCol: { value: new THREE.Vector3(0.02, 0.09, 0.09) }, uWaterAbs: { value: new THREE.Vector3(0.9, 0.32, 0.28) },
+  uWaterTime: { value: 0 }, uCaustK: { value: 0.5 }, uWaterSteps: { value: 14 },
+};
+export const WATER_GLSL = /* glsl */ `
+uniform float uWaterK; uniform float uWaterY; uniform vec2 uWaterMin; uniform vec2 uWaterMax; uniform vec3 uWaterCol;
+uniform vec3 uWaterAbs; uniform float uWaterTime; uniform float uCaustK; uniform float uWaterSteps;
+float caustic( vec2 p, float t ) {
+  vec2 q = floor( p / 0.045 ) * 0.045;
+  float a = cN( q * 2.3 + vec2( t * 0.31, t * 0.17 ) ), b = cN( q * 3.1 - vec2( t * 0.23, -t * 0.27 ) + 5.3 );
+  float v = 1.0 - abs( a - b ) * 5.0;
+  return step( 0.8, v ) + 0.45 * step( 0.6, v ) * ( 1.0 - step( 0.8, v ) );
+}
+vec3 applyWater( vec3 col, vec3 viewPos, float upK ) {
+  if ( uWaterK <= 0.0 ) return col;
+  vec3 wp = ( inverse( viewMatrix ) * vec4( -viewPos, 1.0 ) ).xyz, C = cameraPosition;
+  bool inP = all( greaterThan( wp.xz, uWaterMin ) ) && all( lessThan( wp.xz, uWaterMax ) );
+  bool inC = all( greaterThan( C.xz, uWaterMin ) ) && all( lessThan( C.xz, uWaterMax ) );
+  float dP = uWaterY - wp.y, dC = uWaterY - C.y;            // > 0 = under the surface
+  if ( !( inP && dP > 0.0 ) && !( inC && dC > 0.0 ) ) return col;
+  float len = distance( C, wp ), L = 0.0;
+  if ( dP > 0.0 && dC > 0.0 ) L = len; else if ( dP > 0.0 ) L = len * dP / ( dP - dC ); else L = len * dC / ( dC - dP );
+  if ( dP > 0.0 && inP ) {
+    col *= exp( -uWaterAbs * dP * 0.45 );                    // light lost on its way down
+    col *= 1.0 + uCaustK * upK * caustic( wp.xz, uWaterTime ) * exp( -dP * 0.9 );
+  }
+  if ( uWaterSteps > 0.0 ) L = ceil( L * uWaterSteps ) / uWaterSteps;   // stepped depth bands (pixel-art water)
+  vec3 T = exp( -uWaterAbs * L );
+  return col * T + uWaterCol * ( 1.0 - T );
+}
+`;
+
 // directional light 0 = the sun = the only shadow caster (three sorts shadow-casting lights first). Only the
 // UNROLLED index 0 compiles the shadow block, so sunVis is written once.
 export const LFB = THREE.ShaderChunk.lights_fragment_begin
@@ -61,18 +101,19 @@ const TWO_TONE = /* glsl */ `
 }
 #endif
 `;
-const DECL = "#include <common>\nuniform vec3 uLitCol; uniform vec3 uShadeCol; uniform vec3 uShadeLift; uniform float uLambert; uniform float uSideK; uniform float uTerm; uniform vec3 uBounce; uniform float uSat;\n" + CLOUD_GLSL;
+const DECL = "#include <common>\nuniform vec3 uLitCol; uniform vec3 uShadeCol; uniform vec3 uShadeLift; uniform float uLambert; uniform float uSideK; uniform float uTerm; uniform vec3 uBounce; uniform float uSat;\n" + CLOUD_GLSL + WATER_GLSL;
 
 /** Lambert (or Phong: its specular term is kept, masked by the shadow) -> two-tone. Call once per material. */
 export function twoTone<T extends THREE.MeshLambertMaterial | THREE.MeshPhongMaterial>(m: T, liftK = 1): T {
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, TONE);
+    Object.assign(sh.uniforms, TONE, WATER);
     sh.fragmentShader = sh.fragmentShader
       .replace("#include <common>", DECL + `\n#define LIFT_K ${liftK.toFixed(3)}`)
       .replace("#include <lights_fragment_begin>", "float sunVis = 1.0;\n" + LFB)
-      .replace("#include <lights_fragment_end>", "#include <lights_fragment_end>\n" + TWO_TONE);
+      .replace("#include <lights_fragment_end>", "#include <lights_fragment_end>\n" + TWO_TONE)
+      .replace("#include <fog_fragment>", "#include <fog_fragment>\ngl_FragColor.rgb = applyWater( gl_FragColor.rgb, vViewPosition, clamp( dot( normal, normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz ) ), 0.0, 1.0 ) );");
   };
-  m.customProgramCacheKey = () => "twoTone6_" + liftK.toFixed(3);
+  m.customProgramCacheKey = () => "twoTone7w_" + liftK.toFixed(3);
   return m;
 }
 

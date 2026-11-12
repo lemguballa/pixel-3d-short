@@ -1,0 +1,111 @@
+{
+ "ref": "ref.wav",
+ "tempo": 1.0,
+ "lines": [
+  {
+   "text": "Two swordsmiths. One test. The fish decided the winner.",
+   "exag": 0.55,
+   "cfg": 0.3,
+   "gap": 0.5,
+   "tempo": 1.15
+  },
+  {
+   "text": "The story goes that Japan's two greatest swordsmiths, Masamoonay and Muramasa, argued over whose blade was better.",
+   "exag": 0.45,
+   "cfg": 0.3,
+   "gap": 0.45,
+   "tempo": 1.15
+  },
+  {
+   "text": "So each one set his finest sword in a mountain stream, edge facing the current.",
+   "exag": 0.45,
+   "cfg": 0.3,
+   "gap": 0.45,
+   "tempo": 0.92
+  },
+  {
+   "text": "Muramasa went first. Every leaf that drifted into his blade was sliced clean in two.",
+   "exag": 0.55,
+   "cfg": 0.3,
+   "gap": 0.4,
+   "tempo": 1.108
+  },
+  {
+   "text": "Even the fish that swam too close.",
+   "exag": 0.35,
+   "cfg": 0.18,
+   "gap": 0.9,
+   "tempo": 0.88
+  },
+  {
+   "text": "Then Masamoonay lowered his blade.",
+   "exag": 0.35,
+   "cfg": 0.25,
+   "gap": 0.4,
+   "tempo": 1.095
+  },
+  {
+   "text": "The leaves slid around it as if it wasn't there, and the fish swam by untouched.",
+   "exag": 0.45,
+   "cfg": 0.2,
+   "gap": 0.65,
+   "tempo": 0.9
+  },
+  {
+   "text": "Muramasa laughed. His sword cut, Masamoonay's didn't. Clearly, he had won.",
+   "exag": 0.6,
+   "cfg": 0.3,
+   "gap": 0.5,
+   "tempo": 1.15
+  },
+  {
+   "text": "But a monk watching from the bank disagreed.",
+   "exag": 0.45,
+   "cfg": 0.22,
+   "gap": 0.7,
+   "tempo": 0.88
+  },
+  {
+   "text": "Muramasa's blade, he said, was bloodthirsty. It cut everything, innocent or not.",
+   "exag": 0.45,
+   "cfg": 0.22,
+   "gap": 0.6,
+   "tempo": 1.051
+  },
+  {
+   "text": "Masamoonay's was so refined, it only cut what needed cutting.",
+   "exag": 0.45,
+   "cfg": 0.25,
+   "gap": 0.5,
+   "tempo": 1.097
+  },
+  {
+   "text": "Like a bonsai gardener: the skill isn't how much you cut, it's what you leave alone.",
+   "exag": 0.45,
+   "cfg": 0.22,
+   "gap": 0.6,
+   "tempo": 0.92
+  },
+  {
+   "text": "Centuries later, Muramasa's swords were whispered to be cursed.",
+   "exag": 0.35,
+   "cfg": 0.22,
+   "gap": 0.7,
+   "tempo": 1.076
+  },
+  {
+   "text": "One problem: the two smiths lived nearly two hundred years apart.",
+   "exag": 0.5,
+   "cfg": 0.25,
+   "gap": 0.6,
+   "tempo": 1.0
+  },
+  {
+   "text": "The contest never happened. But the fish still made its point.",
+   "exag": 0.4,
+   "cfg": 0.18,
+   "gap": 0.0,
+   "tempo": 0.88
+  }
+ ]
+}
