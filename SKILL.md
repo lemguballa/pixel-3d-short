@@ -33,7 +33,7 @@ are NOT used by the pixel pipeline; ignore them (lights.ts and cardshade.ts are 
 - Script, voice and sound: `D:/remotion-shorts/projects/<name>-short/`. Keep every project file on D:, never in the home folder on C:.
 - Style research: `references/`: `STYLE_BIBLE.md`, `ours/` (engine tests), `shorts/<name>/` (stills sheets and the
   final 1 fps overview of the three finished shorts: what the locked look looks like in production).
-- Finished shorts as working examples: `examples/<name>/` (yamaguchi, emu, dancing, weinsberg; README there).
+- Finished shorts as working examples: `examples/<name>/` (yamaguchi, emu, dancing, weinsberg, spurs; README there).
 - Bundled assets: `assets/` (Kenney CC0 source packs, the converted voxel library, the Voxel Desert Town pack; README there).
 
 House rules:
@@ -138,6 +138,8 @@ sound in `D:/remotion-shorts/projects/<name>-short/`, renders in `D:/remotion-sh
      `projects/<name>-short/voice/ref.wav`. Regenerate it (or try another Kokoro voice) with
      `<kokoro venv>/python templates/scripts/make_ref.py <out.wav> --voice bm_george` (setup in the script header).
      Never a real person's voice. No ref = Chatterbox's built-in voice (only as a fallback).
+   - Start at `cfg` 0.3 (0.22-0.25 for grave lines) and tempo 1.0, then tune tempo 0.9-1.1 per line at pick time to
+     the feeling table: with the George ref, cfg 0.4 read ~2.9 w/s (Weinsberg); cfg 0.3 read 2.54 (Golden Spurs).
    - Stage 1 (Chatterbox venv, GPU): `D:/venvs/chatterbox/Scripts/python.exe scripts/voice_emotion.py takes <proj>/voice/plan.json <proj>/voice --n 4`
      (`--only 3,7` redoes lines). Stage 2 (main Python): `python scripts/voice_emotion.py pick <proj>/voice/plan.json <proj>/voice`
      keeps the take with the fewest Whisper word errors and writes `voice.wav` (48 kHz), `words.json`, `picks.json`.
@@ -446,6 +448,8 @@ and on a half-res still of every shot. Most of these were found in review, not b
 - [ ] **Nobody pops in.** Walkers enter from off-frame or from behind something (a gate passage, a corner); repeated
       gestures (waves) cycle at <= 2 Hz on small sprites.
 - [ ] **Featured actors drawn before crowds**; pools large enough (a full pool drops sprites silently).
+- [ ] **No teleports between staged states** (carry -> load -> push): positions continue across the hand-off; every
+      unplanned QA pop gets a frame sheet and a cause.
 - [ ] **Violence without gore or blood** (house rule "Violence"): combat and light violence read through staging and
       reactions; no wounds, no blood from combat or violence anywhere (sprites, props, ground, effects, particles).
       Any red near a fight is checked: it must not read as blood.
@@ -817,6 +821,44 @@ character-motion rules: the model for a legend told warmly, a procession, and a 
   - Banners: no real heraldry claims, and avoid colour pairs that read as a modern flag (blue/white/red).
   - Chatterbox with the George ref read this script at 2.9 w/s at cfg 0.4. Redo fast lines at cfg 0.3 (0.2 for the
     slowest), then tempo 0.88-0.95 at pick time; check the per-line rate against the feeling table, not only the total.
+
+## Seventh full-length short: "The Battle of the Golden Spurs" (1302, 70 s, 2026-11-12)
+Source in this repo: `examples/spurs/`. Installed: code `D:/remotion-shorts/src/videos/spurs/` (SpursShort, entry
+`src/sandboxes/spurs/index.tsx`), project `D:/remotion-shorts/projects/spurs-short/` (SCRIPT.md, ASSETS.md, voice/,
+make_timing.py, shot_frames.py, sheet.py, audio/spurs_audio.py, NOTES.md). **The model for a battle under the
+"Violence" rule (charge, falls, the emptied field; no gore, no blood), and for horses and riders.** Made end to end
+without questions (script auto-approved by the user).
+- New sprite `templates/pixel/horsesprite.ts` (`horseFrame`): horse + optional rider in a 64 x 64 cell (same PX_M:
+  36 px at the withers), side / front / back, walk (four-beat, 8 frames) and gallop (rotary, 6 frames, the body
+  rocks), a caparison in the knight's colours, lance "up" or "couched", poses `graze` and `down` (collapsed after a
+  fall). Feet lock to distance (walk ~2.6 m, gallop ~5.5 m per cycle). Stumble = roll the side-view billboard
+  nose-down while it sinks; horses use `facingFor(..., { three: false })`.
+- New kit `templates/pixel/flanders.ts`: `spur()` (gilded prick spur, fine), `spurWall()` (a church bay of spurs on
+  pegs), `churchBay()`, `skittleLane()`, `skittlePin()`, `ball()`, battle debris `helmDown()`, `shieldDown()`,
+  `lanceDown()`, `bannerDown()`, `chest()`. Sprite: hats `kettle` (iron kettle hat), `greathelm` (flat-topped, no
+  face: use a mail coif = hood "grey" when a knight must act), Look `apron`, `weapon` ("goedendag" | "pike" |
+  "spade", upright beside the body, raised with arm "up", levelled with side-view arm "mid").
+- A field with water channels: carve them into a 0.18 m voxel terrain (two voxels thick), put water planes in the
+  cuts, and lay the surrounding meadow as planes AROUND the terrain rectangle, never over it.
+- Lessons:
+  - **A column or a charge in a vertical frame: look along it** (from nearly behind / ahead-side). Side-on, the
+    frame shows one horse.
+  - **A rider seen from the front** (user review: "the front view of the knights on their horses look weird"): the
+    first drawing cut the rider off at the helm, so the helm sat where the horse's head belongs and the horse had no
+    face. Front view now: his upper body above the saddle, his legs down both flanks, the horse's long head (own ink
+    border, coat colour, cloth only as a hood) hanging in front of his waist, four thin legs. Check every view of a new
+    sprite on a sheet at 3x before the stills (`drawHorse` draws into any PixelPen).
+  - **Anything that rolls or spins pivots at its own centre** (user review: the skittles ball "bouncing instead of
+    rolling"): `VoxelGrid.object()` puts the origin at the centre of the grid's BASE, so rotating it swings the body
+    around its lowest point. Offset the mesh child down by half its height and lift the group by the same amount
+    (`o.children.forEach(c => c.position.y = -r)`), then roll with `rotation = -distance / r`.
+  - **Hand-offs between two staged states must be continuous**: carriers that teleport to a cart, a chest that jumps
+    onto it. End the carry where the next action starts, ease the object across, and start the next action from the
+    arrival time.
+  - **Shot clock vs global clock**: `travel()` returns `tArrive` in the clock you fed it (`tl`); comparing it with
+    the global `t` threw the cart out of frame. Keep one clock per shot.
+  - The QA pop list + a 6-frame sheet around every unplanned pop finds these in minutes; check every one.
+  - cfg 0.3 from the first take gave 2.54 w/s straight away with the George ref (no regeneration needed).
 
 ## 2D assets -> voxels (Kenney packs and other 2D references)
 The 2D packs used so far are bundled in `assets/kenney/` (Kenney tiny-battle, tiny-ski, tiny-dungeon, rpg-urban, mini-dungeon, tiny-city,

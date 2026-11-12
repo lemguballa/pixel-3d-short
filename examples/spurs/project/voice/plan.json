@@ -1,0 +1,118 @@
+{
+ "ref": "ref.wav",
+ "tempo": 1.0,
+ "lines": [
+  {
+   "text": "Weavers and butchers defeated the best knights in Europe.",
+   "exag": 0.6,
+   "cfg": 0.3,
+   "gap": 0.6,
+   "tempo": 1.056
+  },
+  {
+   "text": "Flanders, July thirteen-oh-two.",
+   "exag": 0.45,
+   "cfg": 0.3,
+   "gap": 0.5,
+   "tempo": 1.1
+  },
+  {
+   "text": "The King of France sends his finest knights to crush a rebellion at Kortrike.",
+   "exag": 0.45,
+   "cfg": 0.3,
+   "gap": 0.55,
+   "tempo": 0.9
+  },
+  {
+   "text": "Facing them: weavers, butchers and carpenters, armed with pikes and a spiked club called the goodendahg.",
+   "exag": 0.5,
+   "cfg": 0.3,
+   "gap": 0.5,
+   "tempo": 1.1
+  },
+  {
+   "text": "Its name means good day.",
+   "exag": 0.45,
+   "cfg": 0.3,
+   "gap": 0.8,
+   "tempo": 1.1
+  },
+  {
+   "text": "The knights were not worried. Men on foot were not supposed to beat a cavalry charge.",
+   "exag": 0.55,
+   "cfg": 0.3,
+   "gap": 0.55,
+   "tempo": 0.9
+  },
+  {
+   "text": "But the Flemish had picked the ground: soft marsh, cut by streams and fresh ditches.",
+   "exag": 0.45,
+   "cfg": 0.3,
+   "gap": 0.6,
+   "tempo": 0.904
+  },
+  {
+   "text": "The knights charged anyway.",
+   "exag": 0.45,
+   "cfg": 0.25,
+   "gap": 0.8,
+   "tempo": 1.1
+  },
+  {
+   "text": "Horses stumbled into the ditches, riders crashed into each other, and the wall of pikes held.",
+   "exag": 0.7,
+   "cfg": 0.3,
+   "gap": 0.4,
+   "tempo": 1.098
+  },
+  {
+   "text": "Then the townsmen pushed forward.",
+   "exag": 0.6,
+   "cfg": 0.3,
+   "gap": 0.6,
+   "tempo": 1.1
+  },
+  {
+   "text": "A charging knight is like a bowling ball: unstoppable on a smooth lane, useless in a mud pit.",
+   "exag": 0.55,
+   "cfg": 0.3,
+   "gap": 0.7,
+   "tempo": 0.985
+  },
+  {
+   "text": "By evening, about a thousand French nobles lay dead, their commander among them.",
+   "exag": 0.35,
+   "cfg": 0.22,
+   "gap": 0.9,
+   "tempo": 1.014
+  },
+  {
+   "text": "The victors collected five hundred pairs of gilded spurs and hung them in a church.",
+   "exag": 0.5,
+   "cfg": 0.28,
+   "gap": 0.6,
+   "tempo": 0.9
+  },
+  {
+   "text": "That's why it's called the Battle of the Golden Spurs.",
+   "exag": 0.5,
+   "cfg": 0.28,
+   "gap": 0.8,
+   "tempo": 0.9
+  },
+  {
+   "text": "Eighty years later, the French came back...",
+   "exag": 0.45,
+   "cfg": 0.25,
+   "gap": 0.6,
+   "tempo": 1.001
+  },
+  {
+   "text": "and took the spurs home.",
+   "exag": 0.4,
+   "cfg": 0.22,
+   "gap": 0.0,
+   "tempo": 0.9
+  }
+ ]
+}

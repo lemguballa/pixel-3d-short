@@ -26,6 +26,7 @@ the starter clip in `templates/starter/` goes from script to the three delivery 
 | `templates/pixel/cams.ts` | The two camera grammars, `eyeView()` and `isoView()`, plus the camera-move library (arc, path, crane, dolly zoom, whip, handheld...); Claude picks per shot within a restraint budget (rules in SKILL.md) |
 | `templates/pixel/motion.ts` | Character timing: stride-locked eased walks, three-quarter turns, anticipation and settle, jumps, falls, idle breathing, talking |
 | `templates/pixel/carry.ts`, `swabia.ts` | The piggyback carry sprite; the Swabia 1140 kit (hilltop castle and ruin, gate leaves, pavilions, banners, brazier, vine rows) |
+| `templates/pixel/horsesprite.ts`, `flanders.ts` | Horse + rider sprite (walk, gallop, caparison, lance); the Flanders 1302 kit (spurs, spur wall, church bay, skittles, battle debris, chest) |
 | `templates/pixel/japan.ts` | 1940s Japan voxel kit: town houses, office block, shipyard, railway + train, office/home props, paper crane, mushroom cloud |
 | `templates/starter/` | **Start here for a new short**: the finished salty clip (scene, timing, voice plan, sound script, notes) |
 | `examples/` | Full source of the three finished shorts (Emu War = the reference short, Yamaguchi, Dancing Plague) |

@@ -170,8 +170,10 @@ export type Expr = "neutral" | "happy" | "talk" | "shock" | "sad" | "angry" | "s
 /** crown: a gold circlet with three points (ramp ochre / mustard, band = the jewel); nasal: the 11th-12th c. conical
  *  helmet with a nose guard (ramp grey / stone); veil: a married woman's head cloth (11th-13th c.) over the hair,
  *  falling past the cheeks onto the shoulders (ramp cream / plaster / white; warm, low contrast: the old "hood" reads
- *  as a helmet frame) */
-export type Hat = { kind: "cap" | "tophat" | "helmet" | "hood" | "bonnet" | "slouch" | "fieldcap" | "crown" | "nasal" | "veil"; ramp: RampName; band?: RampName };
+ *  as a helmet frame); kettle: the iron "kettle hat" of foot soldiers and militia (c. 1250-1450): a round crown with
+ *  a wide brim; greathelm: the flat-topped great helm of knights c. 1300 (covers the whole head, an eye slit, breaths;
+ *  no face shows: use it for knights in action, a mail coif = hood "grey" when the face must act) */
+export type Hat = { kind: "cap" | "tophat" | "helmet" | "hood" | "bonnet" | "slouch" | "fieldcap" | "crown" | "nasal" | "veil" | "kettle" | "greathelm"; ramp: RampName; band?: RampName };
 export type Look = {
   skin: RampName; hair: RampName; hairStyle: "short" | "long" | "bun" | "spiky" | "bald";
   top: RampName; bottom: RampName; shoes: RampName;
@@ -194,6 +196,12 @@ export type Look = {
   cape?: RampName;
   /** mail: a ring texture over the tunic (use top "grey" or "stone") */
   mail?: boolean;
+  /** an apron over the front (butchers, smiths) */
+  apron?: RampName;
+  /** a long weapon or tool in the near / right hand, upright beside the body (arm "down" or "hold"), raised with arm
+   *  "up", levelled forward with side-view arm "mid" / "point". goedendag = a heavy club with an iron spike (Flemish
+   *  militia 1302); pike = a long spear (the shaft runs off the top of the cell); spade = a digging spade (blade down) */
+  weapon?: "goedendag" | "pike" | "spade";
 };
 /** frame: -1 = idle stand, 0..steps-1 = walk/run cycle (0 = contact, steps/4 = passing); blink 0..1 (> .5 = closed).
  *  Motion fields (driven by motion.ts; SKILL.md "Character motion"). All are whole-pixel changes to the SAME drawing,
@@ -316,6 +324,7 @@ export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
   if (back && L.pack) { const Pk = RAMPS[L.pack]; p.rect(C - 5, torsoTop + 1, 10, 10, Pk[2]); p.rect(C - 5, torsoTop + 1, 10, 1, Pk[3]); p.rect(C - 4, torsoTop + 5, 8, 1, Pk[1]); }
   else if (!side && L.pack) { const Pk = RAMPS[L.pack]; for (const x of [C - 4, C + 3]) p.rect(x, torsoTop, 1, torsoLen - 3, Pk[1]); }
   if (back && L.rifle) { p.line(C + 5, torsoTop - 6, C - 5, torsoTop + torsoLen, RAMPS.dwood[3]); p.line(C + 5, torsoTop - 7, C + 3, torsoTop - 3, RAMPS.ink[2]); }
+  if (L.apron && !back) { const Ap = RAMPS[L.apron]; const x0 = side ? C : C - 4, w = side ? 3 : 8; p.rect(x0, torsoTop + 4, w, pantsTop + bob - torsoTop - 4 + 6, Ap[3]); p.rect(x0, torsoTop + 4, w, 1, Ap[2]); if (!side) p.rect(x0, pantsTop + bob + 5, w, 1, Ap[2]); }
   if (!back && !side) p.sym(0, torsoTop, S[2]); // neck
 
   // ---- near arms
@@ -347,6 +356,27 @@ export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
   }
 
   if (!side && !back && L.rifle) { p.line(C - 5, torsoTop, C + 4, torsoTop + torsoLen - 3, RAMPS.dwood[1]); p.rect(C + tHalf + 2, torsoTop - 6, 1, torsoLen + 3, RAMPS.dwood[3]); p.rect(C + tHalf + 2, torsoTop - 8, 1, 3, RAMPS.ink[2]); }
+  // ---- long weapon / tool in the near (right) hand
+  if (L.weapon) {
+    const Wd = RAMPS.dwood, Gr = RAMPS.grey, up = P.arm === "up" || P.arm === "both";
+    const level = side && (P.arm === "mid" || P.arm === "point" || P.arm === "midBoth");
+    const hx = side ? (level ? 23 : 15 + armSwing) : back ? C - tHalf - 3 : C + tHalf + 2;   // front / back: just outside the head's width
+    const hy = up ? torsoTop - 6 : level ? torsoTop + 1 : torsoTop + torsoLen - 1;
+    if (level) {                                                      // levelled forward (side view)
+      p.hline(hx - 8, SPR_W - 2, hy, Wd[3]);
+      if (L.weapon === "pike") { p.set(SPR_W - 2, hy, Gr[4]); p.set(SPR_W - 3, hy, Gr[3]); }
+      if (L.weapon === "goedendag") { p.rect(SPR_W - 6, hy - 1, 4, 3, Wd[2]); p.hline(SPR_W - 2, SPR_W - 1, hy, Gr[4]); }
+    } else if (L.weapon === "spade") {
+      p.rect(hx, hy - 4, 1, shoeTop - hy + 1, Wd[3]); p.rect(hx - 1, hy - 5, 3, 1, Wd[2]); p.rect(hx - 1, shoeTop - 2, 3, 4, Gr[3]); p.set(hx - 1, shoeTop - 2, Gr[4]);
+    } else {
+      const top = L.weapon === "pike" ? 0 : Math.max(1, hy - 26), bottom = Math.min(shoeTop + 1, hy + (L.weapon === "pike" ? 10 : 4));
+      p.rect(hx, top, 1, bottom - top, Wd[3]);
+      if (L.weapon === "pike") { p.rect(hx, 0, 1, 3, Gr[4]); p.set(hx - 1, 2, Gr[3]); p.set(hx + 1, 2, Gr[3]); }
+      else { p.rect(hx - 1, top + 1, 3, 6, Wd[2]); p.rect(hx - 1, top + 1, 1, 6, Wd[1]); p.rect(hx, top - 1, 1, 2, Gr[4]); p.set(hx - 1, top + 3, Gr[3]); p.set(hx + 1, top + 3, Gr[3]); }
+    }
+    if (!back) p.rect(hx - (side ? 0 : 1), hy, 2, 2, S[3]);           // the fist over the shaft
+  }
+
   // ---- head
   for (let r = 0; r < 14; r++) {
     const y = headTop + r, half = HEAD_HALF[r];
@@ -502,6 +532,23 @@ export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
         if (side) { for (let r = 2; r < 17; r++) for (let x = C - 7; x < C - 1 - (r > 12 ? 0 : 1); x++) p.set(x, headTop + r, x === C - 7 ? R[1] : R[2]); }
         else if (back) { for (let r = 0; r < 17; r++) { const h = r < 13 ? 7 : 7 + Math.min(2, r - 12); for (let o = 0; o < h; o++) p.sym(o, headTop + r, o === h - 1 ? R[1] : R[2]); } }
         else for (let r = 4; r < 16; r++) { p.sym(6, headTop + r, R[2]); if (r > 11) p.sym(7, headTop + r, R[1]); }
+        break;
+      }
+      case "kettle": {                                   // iron kettle hat: rounded crown, wide brim
+        for (let r = -2; r < 3; r++) for (let o = 0; o < (r < -1 ? 4 : 6); o++) p.sym(o, headTop + r, o === 5 || r === -2 ? R[2] : R[3]);
+        p.hline(C - 9, C + 8, headTop + 3, R[1]); p.hline(C - 8, C + 7, headTop + 2, R[2]);
+        p.set(C - 3, headTop - 1, R[4] ?? R[3]);
+        break;
+      }
+      case "greathelm": {                                // flat-topped great helm c. 1300: a barrel over the whole head
+        for (let r = -1; r < 14; r++) for (let o = 0; o < 7; o++) p.sym(o, headTop + r, o === 6 ? R[1] : r < 1 ? R[3] : o < 2 ? R[3] : R[2]);
+        if (!back) {
+          const ex = side ? [C + 1, C + 6] : [C - 6, C + 5];
+          p.hline(ex[0], ex[1], headTop + 6, RAMPS.ink[0]);                               // eye slit
+          if (!side) p.rect(C - 1, headTop + 4, 2, 9, R[3]);                               // the cross reinforcement
+          for (let y = headTop + 9; y < headTop + 12; y += 2) p.hline(side ? C + 3 : C + 2, side ? C + 5 : C + 4, y, RAMPS.ink[1]);   // breaths
+        }
+        if (band) p.hline(C - 7, C + 6, headTop + 7, band);
         break;
       }
       case "hood": case "bonnet":
