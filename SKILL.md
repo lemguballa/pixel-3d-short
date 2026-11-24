@@ -33,11 +33,13 @@ are NOT used by the pixel pipeline; ignore them (lights.ts and cardshade.ts are 
 - Script, voice and sound: `D:/remotion-shorts/projects/<name>-short/`. Keep every project file on D:, never in the home folder on C:.
 - Style research: `references/`: `STYLE_BIBLE.md`, `ours/` (engine tests), `shorts/<name>/` (stills sheets and the
   final 1 fps overview of the three finished shorts: what the locked look looks like in production).
-- Finished shorts as working examples: `examples/<name>/` (yamaguchi, emu, dancing, weinsberg, spurs, blades; README there).
+- Finished shorts as working examples: `examples/<name>/` (yamaguchi, emu, dancing, weinsberg, spurs, blades, nobody; README there).
 - Bundled assets: `assets/` (Kenney CC0 source packs, the converted voxel library, the Voxel Desert Town pack; README there).
 
 House rules:
-- No captions or labels in the video.
+- No captions or labels in the video, EXCEPT a few small pixel-font pop-ups: usually one source tag and one or two
+  speech bubbles for the lines the story turns on (since 2026-11-13, the user's request; see "Pixel-font pop-ups").
+- Every action the narration names is shown on screen on its word (see "Actions on their words").
 - English only.
 - Voice: one narrator at a natural, emotion-led pace (~2.6 words/s overall: slower for grave lines, a little quicker for
   light ones; captions are added on top later and must stay readable), performed with emotion that fits each beat (step 3).
@@ -264,6 +266,12 @@ from the record first (what that day was really like: the Tunguska morning was c
   embers, ash, leaves, needles, pollen. ONLY when the story or the record calls for them (rain on the day it rained,
   ash after a fire, dust in a sunbeam in a quiet interior), never as decoration on every shot. One particle pixel =
   PX_M; they stay >= 4 m (rain streaks >= 7 m) from the lens. Eye level: `center: P.ahead(cam, 12)`; iso: the target.
+  **The default box is small (rain 18 x 12 x 30 m): on a wide shot, a crane up or a pull-back its edges show as a
+  rectangle of rain with dry air around it** (user review, "Nobody" v1 ending). For weather that is everywhere, pass
+  `box` sized to the view (e.g. 90 x 24 x 90 m for a crane-up, 110 x 26 x 110 m for an iso pull-back to a 38 m frame),
+  centred between the lens and the subject, and scale `density` by box volume / default volume (x ~0.45-0.8: far rain
+  piles up). The instance buffer grows to fit (an integer hash keeps big counts random). Check the
+  widest frame of the shot on a still. (Rows of white dots on a storm sea are the water's foam sparkle, not rain.)
 - The sky dome moves with the camera in update() (not onBeforeRender): see the DON'T REPEAT list.
 
 ## Ground dressing (`templates/pixel/scatter.ts`)
@@ -895,6 +903,77 @@ lived ~200 years apart.
   vibrato), sho-like cluster pads, taiko, one temple bell (bonsho: beating inharmonic pairs) for the verdict, a soft
   band-limited square-wave double on the koto for the pixel feel. Music under water is low-passed. Music -26.6 LUFS
   before ducking, duck -9 dB (p5 8.5 LU): the score is heard in the gaps without crossing the voice.
+
+## Ninth full-length short: "Nobody" (Odysseus and the Cyclops, myth, 72 s, 2026-11-13)
+Installed: code `D:/remotion-shorts/src/videos/nobody/` (NobodyShort, entry `src/sandboxes/nobody/index.tsx`), project
+`D:/remotion-shorts/projects/nobody-short/` (SCRIPT.md, ASSETS.md, voice/, make_timing.py, shot_frames.py, sheet.py,
+audio/nobody_audio.py, NOTES.md). **The model for pixel-font pop-ups, for actions timed to their words, for a giant
+character and for a "cut before contact" violent beat.** Made end to end without questions (auto-approved).
+- New sprite `templates/pixel/cyclopssprite.ts` (`cyclopsFrame`): a 5 m giant in a 96 x 128 cell at the SAME PX_M
+  (bigger things get more pixels, never a bigger pixel). Poses: walk (8), arms down / out / up / cover (hands over the
+  eye) / drink (a bowl at the mouth) / forward / push / shrug / feel (one hand out low) / point; sit; lean (stoop);
+  eye open / drunk / closed / up; mouth shut / grin / roar / talk / snore; 3 variants (skin, mane, fleece).
+- New sprite `templates/pixel/sheepsprite.ts` (`sheepFrame`): sheep and the horned ram, side / front / back, 8-frame
+  walk, `under` = a man clinging beneath (Odyssey 9.425-463).
+- New kit `templates/pixel/aegean.ts`: `olive` (scale 2), `ship(furled)` (black Homeric ship, bow eye, scale 2) +
+  `oar()` (rowing: pivot groups at the oarlocks, yaw sweep + dip), `doorStone()` (scale 2, built round its centre so it
+  can ROLL), `cheeseRack`, `pen` (wattle hurdle), `pail`, `bowl`, `club`, `stake` (+ a separate HDR tip that heats
+  up), `firePit`, `wineSkin`. Sprite.ts: hat `pilos`, Look `tunic` (short chiton; use bottom "skin" for bare legs),
+  held `bowl`.
+- New overlay `templates/pixel/popups.tsx` (see "Pixel-font pop-ups" below).
+- Lessons:
+  - **A cave interior**: an ellipsoid shell VoxelGrid at 0.18 m with the floor inside; walls and roof must NOT cast
+    shadows (a directional "fire" key inside a closed shell shadows everything); props and sprites do. Fog to near-
+    black gives the depth. Every lens must be checked against the shell (two orbits ended up outside the rock).
+  - **An open cave mouth seen from OUTSIDE needs an inside** (user review: "it just goes into the void"). Heightfield
+    terrain is only a thin top shell, so a carved mouth looks into nothing; a black panel reads as a void. Build a
+    small chamber behind it: a passage, a domed shell that CASTS shadows (daylight reaches in only through the mouth),
+    rock one and two ramp steps darker with depth, a few of the cave's props and a glow (coals) at the back.
+  - **An open boat needs a floor ABOVE the waterline**: `ship()` floats with its base ~0.75 m under water; with the
+    floor at the waterline the sea surface (sparkle, tint) showed inside the hull: "it looks like it has water inside".
+    Floorboards sit two voxels higher; seated crew at y ~0.15 on them. Check any hull on a still from above.
+  - **A giant lying down**: roll the billboard 90 deg about its soles, lift it by half its depth (~0.6 m), and pick
+    roll sign + mirror per camera side so he lies face up with the head toward the action (looking +z, +x is screen
+    LEFT).
+  - **Night that reads as night**: moonlit lit ~(0.3, 0.37, 0.62), shade ~(0.05, 0.06, 0.12); a torch flame as the
+    one warm point.
+  - **Clear sea + a stepped seabed** shows 0.36 m voxel steps through the water near the lens: put the seabed deep
+    (-10 m and more) where the camera floats and raise the absorption.
+  - **Charge to a cut**: a fixed wide lens that shows BOTH the runners and the target, the runners entering from one
+    side; a camera that tracks the runners hides the target (test clip 1).
+  - **Test clips**: a half-size render of 6 s around the busiest action (`--scale 0.5 --frames=a-b`, ~1 min) plus a
+    strip of every 4th frame caught two motion problems no still showed.
+- Sound: Greek-flavoured own synthesis: lyre (kithara) plucks in E Dorian for Odysseus, aulos (buzzy double reed over
+  a drone pipe) and frame drum in E Phrygian for the Cyclops, a square-wave double; a two-note comic answer on every
+  "Nobody"; the blinding is a drum hit + the roar (no impact sound); the stone is a long low grind and a thud; sheep
+  bleats with the quaver; rain / surf / thunder for Poseidon. Surf and rain need hard low-passing (two passes ~2.6 kHz):
+  they ran ~10 dB brighter above 4 kHz than the shots around them.
+
+## Pixel-font pop-ups (since 2026-11-13, at the user's request: `popups.tsx`)
+Small on-screen text is allowed, SPARINGLY (an exception to "no captions or labels"). **User review of "Nobody" v1
+(2026-11-13): 9 pop-ups was information overload.** Trivia distracts from the story, so the rule is:
+- **Fact TAGS: usually ONE per short, the source** ("Homer · The Odyssey, Book 9"), at the setting line. A second
+  tag only if the story cannot be followed without it. Never trivia or colour ("22 wagons couldn't move this stone",
+  "usually mixed 1 cup to 20 of water" were cut). A dark box, cream text, a mustard accent bar.
+- **Speech BUBBLES: only the one or two lines the story turns on** (in "Nobody": the punchline "Nobody is hurting
+  me!" and the real name that brings the curse, "I am Odysseus of Ithaca!"). Not every quoted line, not a line that
+  needs a second tag to explain it. White, ink frame, a stepped tail to the speaker.
+- **On screen just long enough to read, never longer:** hold = type-on + ~0.5 s + ~3 words/s, about 1.8-3 s; a tag
+  of ~5 words ~2.8 s; a bubble of 4-5 words, heard at the same time, ~1.8 s. **The opening source tag is a TITLE and
+  holds longer: ~3.5 s** (user: 4.2 s felt right for a title, 2.8 s too short). Leave it once read, even if
+  the shot goes on. Bubbles type on at 2.4 characters a frame (the line is heard at the same time), tags at 1.4 (`cps`).
+- Our own 5 x 7 pixel font drawn as crisp SVG rects over the 3D canvas (`<PopUps f={frame} pops={POPS} />` inside the
+  AbsoluteFill, after the ThreeCanvas). Output coordinates are 1080 x 1920 (Remotion scales stills).
+- Non-disruptive: upper third (captions are added lower later), never over a face (place bubbles beside the head with
+  the tail pointing at the mouth), one at a time, <= ~30 characters a line. They pop in whole-pixel steps (3 frames)
+  and shrink out in 3 frames. A soft two-note blip in the mix (-30 dB) for each.
+- Check every pop-up on a still at its mid-point (does the tail point at the speaker, is a face covered?).
+
+## Actions on their words (house rule since 2026-11-13)
+Whenever the narration names an action, show it on screen, accurately and on the word (0-3 frames before): rolls ->
+the stone rolls; drinks -> the bowl at the mouth; passes out -> topples back and lands; shrug, point, leave -> the
+gesture on that word. Write the word -> action pairs next to the shot in SCRIPT.md, export the event frames
+(ROLL, GULP, TOPPLE ...) for the sound script, and render a still or a test clip at each of them.
 
 ## Water (translucent, since 2026-11-13: `water.ts`; use instead of the old flat blue tiles)
 - `setWater({ y, min, max, col, abs, caust, steps }, t)` every frame (or `setWater(null)`): turns on the absorption in

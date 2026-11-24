@@ -274,19 +274,26 @@ const P: Record<ParticleKind, PDef> = {
   pollen: { n: 160, px: [1, 1], vel: [0.15, 0.03, 0.05], sway: 0.25, box: [12, 5, 16], col: [1.6, 1.55, 1.2], vars: 1, tex: (p) => p.set(0, 0, C.cream[4]) },
 };
 
+/** integer hash -> [0, 1): stays random for tens of thousands of particles */
+const ihash = (i: number, k: number) => {
+  let h = Math.imul(i ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(k + 0x632be5ab, 0xc2b2ae35);
+  h ^= h >>> 16; h = Math.imul(h, 0x7feb352d); h ^= h >>> 15; h = Math.imul(h, 0x846ca68b); h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+};
 export class Particles {
   private meshes = new Map<string, THREE.InstancedMesh>();
   private root: THREE.Object3D;
   constructor(root: THREE.Object3D) { this.root = root; }
   /** a centre `d` m ahead of the camera at eye height (the default particle box for eye-level shots) */
   ahead(cam: THREE.Camera, d = 14) { return cam.position.clone().add(new THREE.Vector3(0, 0, -d).applyQuaternion(cam.quaternion)); }
-  private mesh(kind: ParticleKind, v: number) {
+  private mesh(kind: ParticleKind, v: number, cap = 0) {
     const key = kind + v; let m = this.meshes.get(key);
+    if (m && m.instanceMatrix.count < cap) { this.root.remove(m); m.geometry.dispose(); m = undefined; }   // grow for a bigger box
     if (!m) {
       const D = P[kind];
       const tex = spriteTex(`ptc|${kind}|${v}`, D.px[0], D.px[1], (p) => D.tex(p, v));
       const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.5, depthWrite: false, color: new THREE.Color(...D.col), toneMapped: false, opacity: D.streak ? 0.55 : 1 });
-      m = new THREE.InstancedMesh(new THREE.PlaneGeometry(D.px[0] * PX_M, D.px[1] * PX_M), mat, Math.ceil((2 * D.n) / D.vars) + 1);
+      m = new THREE.InstancedMesh(new THREE.PlaneGeometry(D.px[0] * PX_M, D.px[1] * PX_M), mat, Math.max(cap, Math.ceil((2 * D.n) / D.vars) + 1));
       m.frustumCulled = false; m.visible = false; this.root.add(m); this.meshes.set(key, m);
     }
     return m;
@@ -303,9 +310,10 @@ export class Particles {
     const camYaw = Math.atan2(cam.position.x - c.x, cam.position.z - c.z);
     const counts = new Array(D.vars).fill(0);
     const vel = new THREE.Vector3(D.vel[0] + wind[0], D.vel[1], D.vel[2] + wind[1]);
+    const cap = Math.ceil(n / D.vars) + 1;
     for (let i = 0; i < n; i++) {
-      const v = i % D.vars, m = this.mesh(kind, v);
-      const h = (k: number) => hash(i * 1.37 + 0.11, k);
+      const v = i % D.vars, m = this.mesh(kind, v, cap);
+      const h = (k: number) => ihash(i, k);          // integer hash: stays random at big counts (v2 rain)
       const sx = Math.sin(t * (0.6 + h(7)) + i) * D.sway, sz = Math.cos(t * (0.5 + h(8)) + i * 1.3) * D.sway;
       const raw = [h(1) * box[0] + vel.x * t + sx, h(2) * box[1] + vel.y * t, h(3) * box[2] + vel.z * t + sz];
       // wrap into the box around c (world-anchored: a moving camera passes through the particles, they don't slide)
@@ -320,6 +328,6 @@ export class Particles {
       if (counts[v] >= m.instanceMatrix.count) continue;
       M.compose(pos, q, S); m.setMatrixAt(counts[v]++, M);
     }
-    for (let v = 0; v < D.vars; v++) { const m = this.mesh(kind, v); m.count = counts[v]; m.instanceMatrix.needsUpdate = true; m.visible = counts[v] > 0; }
+    for (let v = 0; v < D.vars; v++) { const m = this.mesh(kind, v, cap); m.count = counts[v]; m.instanceMatrix.needsUpdate = true; m.visible = counts[v] > 0; }
   }
 }

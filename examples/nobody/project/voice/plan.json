@@ -1,0 +1,97 @@
+{
+ "ref": "ref.wav",
+ "tempo": 1.0,
+ "lines": [
+  {
+   "text": "He told the Cyclops his name was Nobody. That's why no one helped.",
+   "exag": 0.55,
+   "cfg": 0.3,
+   "gap": 0.5,
+   "tempo": 1.0
+  },
+  {
+   "text": "In Homer's Odyssey, Odysseus and his men, sailing home from Troy, wander into a giant's cave.",
+   "exag": 0.45,
+   "cfg": 0.3,
+   "gap": 0.45,
+   "tempo": 1.0
+  },
+  {
+   "text": "Its owner, the one-eyed Polyphemus, rolls a boulder across the door and plans to eat them.",
+   "exag": 0.45,
+   "cfg": 0.22,
+   "gap": 0.6,
+   "tempo": 0.9
+  },
+  {
+   "text": "So Odysseus offers him wine. Strong, unmixed wine.",
+   "exag": 0.55,
+   "cfg": 0.3,
+   "gap": 0.45,
+   "tempo": 1.0
+  },
+  {
+   "text": "The giant asks his name. \"Nobody,\" says Odysseus.",
+   "exag": 0.55,
+   "cfg": 0.3,
+   "gap": 0.55,
+   "tempo": 1.0
+  },
+  {
+   "text": "Once the giant passes out, the men heat a sharpened olive stake in the fire, and drive it into his eye.",
+   "exag": 0.45,
+   "cfg": 0.18,
+   "gap": 0.6,
+   "tempo": 0.9
+  },
+  {
+   "text": "His screams bring the other giants running. \"Who's hurting you?\"",
+   "exag": 0.65,
+   "cfg": 0.3,
+   "gap": 0.4,
+   "tempo": 1.0
+  },
+  {
+   "text": "\"Nobody!\" he roars. \"Nobody is hurting me!\"",
+   "exag": 0.85,
+   "cfg": 0.3,
+   "gap": 0.6,
+   "tempo": 1.0
+  },
+  {
+   "text": "\"Well, if nobody's hurting you,\" they say, \"pray to your father.\" And they leave.",
+   "exag": 0.5,
+   "cfg": 0.3,
+   "gap": 0.65,
+   "tempo": 0.94
+  },
+  {
+   "text": "At dawn, the blind giant lets his sheep out, feeling each one's back.",
+   "exag": 0.4,
+   "cfg": 0.18,
+   "gap": 0.45,
+   "tempo": 0.92
+  },
+  {
+   "text": "But the men are clinging underneath. Odysseus rides out under the biggest ram.",
+   "exag": 0.5,
+   "cfg": 0.3,
+   "gap": 0.55,
+   "tempo": 1.0
+  },
+  {
+   "text": "Safe at sea, he can't resist shouting his real name. And the giant's father is Poseidon, god of the sea.",
+   "exag": 0.5,
+   "cfg": 0.3,
+   "gap": 0.65,
+   "tempo": 1.0
+  },
+  {
+   "text": "Being Nobody saved his life. Being somebody cost him ten years.",
+   "exag": 0.4,
+   "cfg": 0.2,
+   "gap": 0.0,
+   "tempo": 1.0
+  }
+ ]
+}

@@ -12,6 +12,7 @@ Stills sheets and the final 1 fps overview of each are in `references/shorts/<na
 | `weinsberg/` | "The Women of Weinsberg" (72 s) | the camera-move budget and fluid character motion (2026-11-12 rules); a procession; the piggyback carry |
 | `spurs/` | "The Battle of the Golden Spurs" (70 s) | a battle under the Violence rule (no gore, no blood); horses and riders; a field with water channels |
 | `blades/` | "Masamune vs. Muramasa" (72 s) | a legend; translucent water, underwater and over-under shots; a Japanese score (in / yo scales, koto, shakuhachi) |
+| `nobody/` | "Nobody" (72 s) | a myth; pixel-font pop-ups (tags, speech bubbles), actions on their words, a giant sprite, sheep, a cave interior, a Greek score (lyre, aulos) |
 
 ## Where each part goes in the Remotion project (`<project>`, e.g. `D:/remotion-shorts`)
 | In the example | Copy to |

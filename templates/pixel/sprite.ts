@@ -173,7 +173,7 @@ export type Expr = "neutral" | "happy" | "talk" | "shock" | "sad" | "angry" | "s
  *  as a helmet frame); kettle: the iron "kettle hat" of foot soldiers and militia (c. 1250-1450): a round crown with
  *  a wide brim; greathelm: the flat-topped great helm of knights c. 1300 (covers the whole head, an eye slit, breaths;
  *  no face shows: use it for knights in action, a mail coif = hood "grey" when the face must act) */
-export type Hat = { kind: "cap" | "tophat" | "helmet" | "hood" | "bonnet" | "slouch" | "fieldcap" | "crown" | "nasal" | "veil" | "kettle" | "greathelm" | "eboshi" | "hachimaki" | "kasa"; ramp: RampName; band?: RampName };
+export type Hat = { kind: "cap" | "tophat" | "helmet" | "hood" | "bonnet" | "slouch" | "fieldcap" | "crown" | "nasal" | "veil" | "kettle" | "greathelm" | "eboshi" | "hachimaki" | "kasa" | "pilos"; ramp: RampName; band?: RampName };
 export type Look = {
   skin: RampName; hair: RampName; hairStyle: "short" | "long" | "bun" | "spiky" | "bald" | "topknot";
   top: RampName; bottom: RampName; shoes: RampName;
@@ -189,7 +189,9 @@ export type Look = {
   /** a backpack (side/back: the pack; front: two straps) */
   pack?: RampName;
   /** what the hands hold with arm "hold" (both hands in front of the chest) */
-  held?: "paper" | "camera" | "sword" | "horn";
+  held?: "paper" | "camera" | "sword" | "horn" | "bowl";
+  /** a short Greek chiton / exomis: the tunic hangs 5 px over the thighs (use bottom "skin" for bare legs) */
+  tunic?: boolean;
   /** faded, patched clothes (darker patches on the top and trousers) */
   patched?: boolean;
   /** a mantle / cloak hanging from the shoulders (front: its edges at the sides; side: down the back; back: covers it) */
@@ -321,6 +323,11 @@ export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
     const half = tHalf + Math.min(2, Math.floor((y - pantsTop) / 3));
     for (let o = 0; o < half; o++) p.sym(o, y, o === half - 1 ? T[1] : T[2]);
   }
+  if (L.tunic && !P.sit) for (let y = pantsTop + bob; y < pantsTop + bob + 5; y++) {
+    const half = tHalf + (y > pantsTop + bob + 2 ? 1 : 0), sw = side ? Math.round(swing * 0.3) : 0;
+    for (let o = 0; o < half; o++) p.sym(o, y, o === half - 1 || y === pantsTop + bob + 4 ? T[1] : T[2], C + sw);
+  }
+  if (L.tunic && P.sit) p.rect(side ? C - 3 : C - 5, pantsTop, side ? 10 : 10, 2, T[2]);
   if (L.belt) p.rect(C - tHalf, pantsTop + bob - 2, tHalf * 2, 1, RAMPS[L.belt][2]);
   if (L.patched) { const k = (x: number, y: number) => p.set(x, y, T[1]); k(C - 3, torsoTop + 4); k(C - 2, torsoTop + 4); k(C - 3, torsoTop + 5); k(C + 2, torsoTop + 8); k(C + 1, torsoTop + 9); p.set(C - 4, pantsTop + 5, B[0]); p.set(C - 3, pantsTop + 5, B[0]); p.set(C + 2, pantsTop + 2, B[0]); }
   if (L.mail) for (let y = torsoTop + 1; y < pantsTop + bob; y++) for (let x = C - tHalf; x < C + tHalf; x++) if ((x + y) % 2 === 0 && p.filled(x, y)) p.set(x, y, T[1]);
@@ -349,6 +356,7 @@ export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
     const hx = side ? C + 7 : C, W = RAMPS.white, K2 = RAMPS.ink, held = back ? undefined : L.held;
     if (held === "paper") { if (side) { p.rect(hx - 1, hy - 5, 2, 6, W[3]); p.set(hx, hy - 3, W[1]); } else { p.rect(hx - 4, hy - 5, 8, 6, W[3]); p.hline(hx - 3, hx + 2, hy - 3, W[1]); p.hline(hx - 3, hx + 1, hy - 1, W[1]); } }
     if (held === "camera") { if (side) { p.rect(hx - 1, hy - 3, 3, 4, K2[2]); p.set(hx + 2, hy - 2, RAMPS.grey[3]); } else { p.rect(hx - 3, hy - 3, 6, 4, K2[2]); p.rect(hx - 1, hy - 2, 2, 2, RAMPS.grey[3]); p.set(hx - 3, hy - 4, RAMPS.grey[4]); } }
+    if (held === "bowl") { const Bw = RAMPS.dwood; if (side) { p.rect(hx - 2, hy - 3, 6, 3, Bw[3]); p.hline(hx - 3, hx + 4, hy - 4, Bw[4]); } else { p.rect(hx - 5, hy - 3, 10, 3, Bw[3]); p.hline(hx - 6, hx + 5, hy - 4, Bw[4]); p.hline(hx - 4, hx + 3, hy - 1, Bw[2]); } }
     if (held === "sword") { const a = side ? hx - 3 : hx - 9, b = side ? hx + 10 : hx + 8; p.hline(a, b, hy - 1, K2[2]); p.hline(a, b, hy, RAMPS.dwood[2]); p.set(side ? hx + 1 : hx - 3, hy - 2, RAMPS.ochre[3]); p.set(side ? hx + 1 : hx - 3, hy + 1, RAMPS.ochre[3]); }
   } else if (side && P.arm === "carry") {                                    // hands back at the hips, holding the rider's legs
     p.limb(15, torsoTop + 1, 12, torsoTop + torsoLen - 3, 2, T[2]); p.rect(11, torsoTop + torsoLen - 2, 2, 2, S[3]);
@@ -582,6 +590,12 @@ export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
         for (let o = 0; o < 7; o++) p.sym(o, headTop + 3, o === 6 ? R[1] : R[3]);
         if (side) { p.set(C - 8, headTop + 3, R[2]); p.set(C - 9, headTop + 4, R[2]); p.set(C - 8, headTop + 5, R[1]); }
         else if (back) { p.rect(C - 1, headTop + 3, 2, 2, R[2]); p.set(C - 2, headTop + 5, R[1]); p.set(C + 1, headTop + 6, R[1]); }
+        break;
+      }
+      case "pilos": {                                    // the Greek pilos: a felt cone (Odysseus's tell in vase painting)
+        const hw = [1, 2, 3, 4, 5, 6, 7];
+        for (let r = -5; r < 2; r++) for (let o = 0; o < hw[r + 5]; o++) p.sym(o, headTop + r, o === hw[r + 5] - 1 ? R[1] : o < 2 && r < 0 ? R[3] : R[2]);
+        p.hline(C - 7, C + 6, headTop + 2, R[1]);
         break;
       }
       case "kasa": {                                     // a woven sedge hat: a wide low cone
