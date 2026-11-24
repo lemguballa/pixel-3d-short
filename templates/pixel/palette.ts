@@ -81,6 +81,15 @@ const RAW = {
   steel:   ["#262a34", "#4e5462", "#828a9a", "#b8c0cc", "#e6ecf4"],
   stream:  ["#0a2228", "#103a3e", "#1a5a58", "#2e7e72", "#6aae9c", "#c6e6da"],
   trout:   ["#1c221e", "#343e32", "#56604a", "#8a927c", "#c0c6b8", "#eceee6"],
+  // Bronze Age Crete and the Aegean (Daedalus and Icarus): warm limestone, silver-green olive leaves, dark cypress,
+  // dry summer scrub, black volcanic sand (Santorini, 1988), feathers (warm white, cool shadow), beeswax.
+  lime:    ["#3e3630", "#6a5c4e", "#9a8670", "#c4b296", "#e4d8bc", "#f6efdc"],
+  olive:   ["#1c2220", "#313b32", "#4c5a46", "#6e7c60", "#98a284"],
+  cypress: ["#0c1612", "#14231b", "#1e3426", "#2c4a32"],
+  scrub:   ["#3a3020", "#5c4c2e", "#82703e", "#a89452", "#c8b676"],
+  basalt:  ["#121116", "#1e1c22", "#2c2930", "#3e3a42", "#57525a"],
+  feather: ["#6e6a78", "#a09aa6", "#cfc8c4", "#ece4d8", "#fdf8ee"],
+  wax:     ["#5c3a14", "#94621e", "#c89236", "#e8bc58", "#fbe08e"],
 } as const satisfies Record<string, Ramp>;
 
 export type RampName = keyof typeof RAW;

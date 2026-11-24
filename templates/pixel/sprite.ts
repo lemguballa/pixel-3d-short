@@ -466,10 +466,19 @@ export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
       case "smug": p.rect(mx, mY, mw + 1, 1, S[0]); p.set(mx + mw + 1, mY - 1, S[0]); break;
       default: p.rect(mx, mY, mw, 1, S[1]);
     }
-    if (L.beard) for (let y = mY - 1; y < headTop + 15; y++) for (let o = 0; o < (y > mY + 1 ? 3 : 5); o++) {
-      if (side && C + o < C) continue;
-      if (y === mY && o < 2) continue; // mouth stays visible
-      p.sym(o, y, H[o === 0 ? 2 : 1]);
+    // beard: follows the face. Front: centred on the chin. Three-quarter: centred on the mouth (C + 1), the far jaw
+    // narrower. Side: along the jaw from the ear (C - 1) to the chin (C + 6), the chin tuft forward. Mirroring (flipX)
+    // happens after drawing, so it always turns with the head.
+    if (L.beard) for (let y = mY - 1; y < headTop + 15; y++) {
+      const low = y > mY + 1, xs: number[] = [];
+      if (side) for (let x = low ? C + 2 : C - 1; x <= (low ? C + 5 : C + 6); x++) xs.push(x);
+      else if (three) for (let x = C + 1 - (low ? 2 : 4); x <= C + 1 + (low ? 2 : 3); x++) xs.push(x);
+      else for (let o = 0; o < (low ? 3 : 5); o++) xs.push(C - 1 - o, C + o);
+      const cx = side ? C + 4 : three ? C + 1 : C - 0.5;
+      for (const x of xs) {
+        if (y === mY && x >= mx - 1 && x <= mx + mw) continue;           // the mouth stays visible
+        p.set(x, y, Math.abs(x + 0.5 - (cx + 0.5)) < 1.2 ? H[2] : H[1]);
+      }
     }
   }
 
