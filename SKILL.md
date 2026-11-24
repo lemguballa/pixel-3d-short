@@ -465,6 +465,17 @@ and on a half-res still of every shot. Most of these were found in review, not b
 - [ ] **Directions on a rotated building rotate too.** The izba was placed at 180 deg, so "out of the window" is -z:
       the glass first flew into the house.
 - [ ] **Props on a table are at true size** (a 0.8 m "rock" hid both scientists behind it).
+- [ ] **Beards (and every face detail) follow the facing.** Until 2026-11-24 `drawChar` drew the beard mirrored round
+      the head centre in every view, so side / three-quarter heads wore a front-facing beard (user review, Icarus). Fixed
+      in sprite.ts (beard along the jaw in profile, centred on the mouth in three-quarter). Check every new face part on
+      a sheet with front / three / side / mirrored views before the stills.
+- [ ] **Anything that spins pivots on its own centre, and sits where it belongs** (second time, user review: the 1988
+      propeller "spinning incorrectly"). `VoxelGrid.object()` puts the origin at the BASE centre: drop the mesh child by
+      the hub height before rotating. Positions inside a grid are relative to its CENTRE: z = (index - d / 2) * VOX
+      (the prop sat 4.6 m ahead of the nose from using index * VOX).
+- [ ] **Terrain patches at two voxel sizes meet on shared cell edges.** A fine patch edge at -22 vs coarse cells at
+      -84 + 0.36 k left an 8 cm crack: a thin line from the clifftop into the sea in an iso shot (user review, Icarus 0:04).
+      Put patch edges at coarse-cell multiples.
 
 **Versions (always)**
 - [ ] Before every re-render, archive the current render in `out/<name>/versions/vN_<label>/` (full video + 1 fps
@@ -895,6 +906,42 @@ lived ~200 years apart.
   vibrato), sho-like cluster pads, taiko, one temple bell (bonsho: beating inharmonic pairs) for the verdict, a soft
   band-limited square-wave double on the koto for the pixel feel. Music under water is low-passed. Music -26.6 LUFS
   before ducking, duck -9 dB (p5 8.5 LU): the score is heard in the gaps without crossing the voice.
+
+## Ninth full-length short: "Daedalus and Icarus" (a myth + the physics + 1988, 74 s, 2026-11-24)
+Source in this repo: `examples/icarus/`; sheets `references/shorts/icarus/`. Installed: code
+`D:/remotion-shorts/src/videos/icarus/` (IcarusShort, entry `src/sandboxes/icarus/index.tsx`), project
+`D:/remotion-shorts/projects/icarus-short/` (HOOKS.md (the hook options the user chose from), SCRIPT.md, ASSETS.md,
+voice/, make_timing.py, shot_frames.py, sheet.py, shots.json, audio/icarus_audio.py, NOTES.md). **The model for
+flight, the sky and the sun as a subject, and for a myth retold with a real-physics twist and a modern callback.**
+- New sprite `templates/pixel/wingsprite.ts`: winged flyers (96 x 96 cell, CENTRED, full camera-facing billboard):
+  `flyFrame(key, look, { view: "level" | "side" | "below", frame, glide, molt, frost, soft, back, mirror })` built from
+  drawChar + feather wings (slotted primaries, a wax band); `foldedFrame()` = standing with folded wings (48 x 48, soles
+  on row 47); `gullFrame`, `featherFrame`, `dropTex` (HDR wax bead), `frostTex`. Sheet without Remotion: draw with
+  `drawFlyer` / `drawFolded` into a PixelPen (examples/icarus NOTES).
+- New kit `templates/pixel/aegean.ts` (Bronze Age Crete + Santorini 1988): `tower()`, `palace()` (Minoan: down-tapering
+  red columns, black capitals, horns of consecration; scale 2), `workbench()` (feathers smallest to largest; scale
+  0.5), `minoanShip()` (scale 2), `fishBoat()`, `olive()`, `cypress()` (scale 2), `pedalPlane()` + `propeller()` (MIT
+  Daedalus 88, 34 m wing), `cycHouse()` (scale 2), `amphora()`. Kit sheet `AegeanKit.tsx`. Ramps `lime, olive,
+  cypress, scrub, basalt, feather, wax`.
+- The sun as a subject: an HDR pixel disc + stepped glow billboard at camera + sunDir * 1000 (fixed angular size: it
+  never grows however high you climb, which is the physics point), bloom 1.5 near it. Keep the sky DEEP blue: a pale
+  "glare" sky washed the whole frame beige; the glare must come from the disc only. Backlit sprites: `SPRITE_K.uSpriteGain` 0.45.
+- Lessons:
+  - **Billboarded flyers seen from below / above** show the "below" drawing (body along x): roll it to the screen
+    direction of travel (`flyer()` in Icarus.tsx); for the hero shot fly UP the screen with an exact 90 deg roll (pixel
+    grid stays crisp). Moving along screen-x, the wings stood up like a plank.
+  - **Side-view wings edge-on read as logs**: always draw a raised V fan in side view.
+  - **Effects on small sprites must be loud**: frost at 0.35 coverage was invisible to the verifier; full pale-blue rime
+    + icicles reads. A 12 Hz 1-px shiver read as jitter (QA pops every 2 frames): removed.
+  - **Long thin objects at water level read as piers / rails** (the floating 34 m wing): show them from above.
+  - **The vertical frame is narrow** (again): a pilot 18 deg off the look line was invisible twice.
+  - **Hand-offs**: the pilot "stood up" 1 m beside his seat (QA pop): start the standing pose at the seat.
+  - Clouds sit at a fixed 500-750 m: put the lens at ~900-1000 m for "above the clouds" shots.
+  - Chatterbox: "Metres" read as "Mithras" -> spell "Meters". "Icarian" -> "Ikairian" (heard as uh-KAIR-ian).
+  - Render took only ~4.5 min for 2212 frames (no instanced forests, mostly sky).
+- Sound: our own Greek-coloured score (lyre pluck, aulos-like reed, frame drum, D dorian / D phrygian, chip double);
+  "The wax softens" drops to near silence (a thin high tone, wax beads ticking); the first mix failed "loudest music"
+  (the take-off swell) by 2.5 LU: -3 dB on that section.
 
 ## Water (translucent, since 2026-11-13: `water.ts`; use instead of the old flat blue tiles)
 - `setWater({ y, min, max, col, abs, caust, steps }, t)` every frame (or `setWater(null)`): turns on the absorption in

@@ -1,0 +1,125 @@
+{
+ "ref": "ref.wav",
+ "tempo": 1.0,
+ "lines": [
+  {
+   "text": "If Icarus really flew too close to the sun, he would have frozen.",
+   "exag": 0.55,
+   "cfg": 0.3,
+   "gap": 0.34,
+   "tempo": 1.04
+  },
+  {
+   "text": "The myth: King Minos keeps the inventor Daedalus and his son trapped on Crete.",
+   "exag": 0.45,
+   "cfg": 0.3,
+   "gap": 0.38,
+   "tempo": 1.04
+  },
+  {
+   "text": "The king rules the land and the sea. So Daedalus looks up.",
+   "exag": 0.45,
+   "cfg": 0.3,
+   "gap": 0.52,
+   "tempo": 1.01
+  },
+  {
+   "text": "He lines up feathers, smallest to largest, and seals them with wax.",
+   "exag": 0.45,
+   "cfg": 0.3,
+   "gap": 0.38,
+   "tempo": 1.04
+  },
+  {
+   "text": "Not too low, or the spray soaks the feathers. Not too high, or the sun melts the wax.",
+   "exag": 0.5,
+   "cfg": 0.25,
+   "gap": 0.45,
+   "tempo": 1.0
+  },
+  {
+   "text": "They jump. And they fly.",
+   "exag": 0.65,
+   "cfg": 0.3,
+   "gap": 0.52,
+   "tempo": 1.04
+  },
+  {
+   "text": "Fishermen look up and think they're seeing gods.",
+   "exag": 0.5,
+   "cfg": 0.3,
+   "gap": 0.38,
+   "tempo": 1.04
+  },
+  {
+   "text": "But Icarus climbs higher. And higher.",
+   "exag": 0.5,
+   "cfg": 0.25,
+   "gap": 0.8,
+   "tempo": 0.95
+  },
+  {
+   "text": "The wax softens.",
+   "exag": 0.3,
+   "cfg": 0.22,
+   "gap": 1.3,
+   "tempo": 0.92
+  },
+  {
+   "text": "He calls his father's name, and the sea takes him.",
+   "exag": 0.35,
+   "cfg": 0.22,
+   "gap": 0.9,
+   "tempo": 0.95
+  },
+  {
+   "text": "That sea is still called the Ikairian Sea.",
+   "exag": 0.35,
+   "cfg": 0.22,
+   "gap": 1.1,
+   "tempo": 0.95
+  },
+  {
+   "text": "But the sun is a hundred and fifty million kilometres away. Climbing barely brings it closer.",
+   "exag": 0.5,
+   "cfg": 0.3,
+   "gap": 0.34,
+   "tempo": 1.07
+  },
+  {
+   "text": "And every kilometre up, the air gets six degrees colder.",
+   "exag": 0.5,
+   "cfg": 0.3,
+   "gap": 0.34,
+   "tempo": 1.04
+  },
+  {
+   "text": "Up there, the wax would only get harder. The real danger was the first warning: the sea.",
+   "exag": 0.5,
+   "cfg": 0.28,
+   "gap": 0.9,
+   "tempo": 1.0
+  },
+  {
+   "text": "In nineteen eighty-eight, a pedal-powered plane named Daedalus flew a hundred and fifteen kilometres from Crete.",
+   "exag": 0.5,
+   "cfg": 0.3,
+   "gap": 0.3,
+   "tempo": 1.07
+  },
+  {
+   "text": "Meters from the beach, it dropped into the sea. The pilot was fine.",
+   "exag": 0.5,
+   "cfg": 0.3,
+   "gap": 0.52,
+   "tempo": 1.04
+  },
+  {
+   "text": "This time, it was Daedalus who fell.",
+   "exag": 0.4,
+   "cfg": 0.22,
+   "gap": 0.0,
+   "tempo": 0.92
+  }
+ ]
+}
