@@ -1,0 +1,21 @@
+{
+ "ref": "ref.wav",
+ "tempo": 1.0,
+ "lines": [
+  {"text": "They waited two years to get revenge.", "exag": 0.55, "cfg": 0.3, "gap": 0.6, "tempo": 1.0},
+  {"text": "Japan, seventeen oh one. In the shogun's castle, Lord Asano drew his sword on an official, Kira.", "exag": 0.45, "cfg": 0.3, "gap": 0.5, "tempo": 1.05},
+  {"text": "Why? Nobody knows. Some say insults, some say bribes.", "exag": 0.5, "cfg": 0.3, "gap": 0.5, "tempo": 1.05},
+  {"text": "For that, Asano was ordered to take his own life that same day.", "exag": 0.35, "cfg": 0.22, "gap": 0.7, "tempo": 1.0},
+  {"text": "Kira, barely hurt, walked free.", "exag": 0.4, "cfg": 0.22, "gap": 0.9, "tempo": 1.0},
+  {"text": "Asano's samurai became ronin: warriors with no master.", "exag": 0.4, "cfg": 0.22, "gap": 0.7, "tempo": 1.0},
+  {"text": "Their leader, Oishi, moved to Kyoto and fell apart. Drinking. Teahouses.", "exag": 0.55, "cfg": 0.3, "gap": 0.45, "tempo": 1.08},
+  {"text": "An act, to fool Kira's spies? Historians still argue.", "exag": 0.5, "cfg": 0.3, "gap": 0.8, "tempo": 1.08},
+  {"text": "Then, one snowy night, nearly two years later,", "exag": 0.35, "cfg": 0.22, "gap": 0.35, "tempo": 1.0},
+  {"text": "forty-seven ronin stormed Kira's mansion, front gate and back at once.", "exag": 0.7, "cfg": 0.3, "gap": 0.6, "tempo": 1.12},
+  {"text": "They found him hiding in a charcoal shed. It was over.", "exag": 0.35, "cfg": 0.22, "gap": 1.0, "tempo": 1.0},
+  {"text": "At dawn, they carried their revenge through the snow to their lord's grave.", "exag": 0.4, "cfg": 0.22, "gap": 0.7, "tempo": 1.0},
+  {"text": "They surrendered, and were ordered to die as their lord had. Forty-six did.", "exag": 0.35, "cfg": 0.22, "gap": 0.8, "tempo": 1.0},
+  {"text": "The forty-seventh had been sent away, or ran. Accounts differ.", "exag": 0.45, "cfg": 0.28, "gap": 0.8, "tempo": 1.05},
+  {"text": "They lie beside their lord. Three centuries later, people still light incense there.", "exag": 0.4, "cfg": 0.2, "gap": 0.0, "tempo": 0.95}
+ ]
+}

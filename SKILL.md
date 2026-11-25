@@ -290,7 +290,7 @@ set with small voxel props in our palette, instanced:
 When a short needs things no kit has (Onoda: jungle plants, a 1940s Japanese soldier, a 1970s backpacker, a small
 plane, leaflets), research them and build our own voxel / sprite versions. The existing kits are the style reference.
 1. **Inventory.** From the SCRIPT.md picture column list every needed asset. Check, in order: the kits in
-   `templates/pixel/` (desert, japan, outback, strasbourg, siberia, interior, scatter, weather), the converted library
+   `templates/pixel/` (desert, japan, outback, strasbourg, siberia, interior, tropics, swabia, flanders, kamakura, aegean, edo, scatter, weather), the converted library
    (`public/pixel/vox/index.json`, 309 models), the sprite Look options (`sprite.ts`). Reuse or extend first.
 2. **Research the real thing** (WebSearch; photos, museum pages, specs; the time and place of the story) and write
    `projects/<name>-short/ASSETS.md`: per asset its true size, materials and colours (mapped to our ramps), and the
@@ -392,6 +392,15 @@ and on a half-res still of every shot. Most of these were found in review, not b
       layered ground planes 1-2 cm apart flickered (review: Yamaguchi 0:04-0:11 "flickering", 0:38-0:41 "the shader is
       not consistent"). Set `cam.near` per shot (iso: ~0.55 x the camera distance; tiny close-ups: 0.02) and keep
       stacked planes >= 2-5 cm apart. Watch every iso shot in motion, not only as a still.
+      Also at eye level: two voxel pieces whose TOP faces share a height and overlap fight even 5 m from the lens
+      (Ronin 0:15-0:18: six 1.8 m tatami placed 1 m apart, the mat row shimmered). Butt-join repeated flat pieces
+      (spacing = their length) or step them 1 voxel apart. QA tell: an amplified frame diff (x8) where one surface
+      lights up as blotches while the rest shows only thin creep edges.
+      Same trap where a deck meets a bank or a floor meets a sill (Ronin 0:22: a bridge deck and the moat banks both
+      topped at 0.07 m): add up each piece's top (y + voxels x VOX) and keep it >= 2 cm off its neighbour's.
+      Sweep the whole render once per review: per shot, mark pixels where |f[a] - 2 f[b] + f[c]| > 30 in > 15 % of
+      frames and overlay them red on a mid frame. Z-fighting stays put in one patch; snow, sprites and camera
+      edges move on.
 - [ ] **No shimmer from per-voxel noise at a distance.** Random per-voxel colours (the mushroom cloud) shimmer when
       the object is far away, moves or grows: put colour noise in clusters of 3+ voxels. Thin 1-voxel details (rails,
       window bars) crawl at iso distances: keep iso drifts slow there.
@@ -1021,6 +1030,46 @@ flight, the sky and the sun as a subject, and for a myth retold with a real-phys
 - Sound: our own Greek-coloured score (lyre pluck, aulos-like reed, frame drum, D dorian / D phrygian, chip double);
   "The wax softens" drops to near silence (a thin high tone, wax beads ticking); the first mix failed "loudest music"
   (the take-off swell) by 2.5 LU: -3 dB on that section.
+
+## Tenth full-length short: "The 47 Ronin" (Japan 1701-1703, real history, 72 s, 2026-11-25)
+Source in this repo: `examples/ronin/`. Installed: code `D:/remotion-shorts/src/videos/ronin/` (RoninShort, entry
+`src/sandboxes/ronin/index.tsx`; kit sheet `EdoKit.tsx`, entry `src/sandboxes/edokit`), project
+`D:/remotion-shorts/projects/ronin-short/` (SCRIPT.md, ASSETS.md, voice/, make_timing.py, shot_frames.py, sheet.py,
+audio/ronin_audio.py, NOTES.md). **The model for a grave true story with deaths that are never shown, night snow, and
+an eight-set world.** Made end to end without questions (auto-approved).
+- New kit `templates/pixel/edo.ts` (Edo Japan, ~1700): `blackPine` + `sakura` (scale 2), `pineCorridor` (Edo Castle's
+  Pine Corridor: pines on gold-leaf fusuma, shoji, coffered ceiling; place with castShadow off, the lens goes inside),
+  `castleGate` + `castleWall` (scale 2), `plainBridge`, `maku` (white curtains), `mat`, `giftBox` (fine), `teahouse`
+  (lit lattice front at night), `chochin`, `bench`, `namakoWall` + `mansionGate` + `gateDoor`, `charcoalShed` + `bale`
+  + `shedDoor`, `ladder`, `gorinto`, `graveStone`, `sotoba`, `incenseHolder`, `woodBridge` + `bridgeDeckY` (scale 2),
+  and `snowTop(grid)` (a snow cap on every exposed top: use it on any kit piece). Ramps `sakura`, `namako`, `kmatsu`;
+  particle kind `sakura` (pale pink petals).
+- Sprite.ts: pose `kneel` (seiza), `weapon: "blade"` (drawn sword: raised with arm "up", levelled with side "mid"),
+  `daisho` (two swords at the hip), `held: "sake"` (drinking = arm "hold": stage it in SIDE view, the front view
+  covers the face), `held: "incense"`; the kimono `collar` is now drawn as a V (it read as "^").
+- Deaths without showing them: Asano and the 46 = a kneeling figure in white seen from far behind and above, inside
+  white curtains, cherry petals, the light dipping on the line; Kira = the shed door opens on him, then a cut to a
+  lantern set down in the snow with wind only (no impact sound). Combat = a raised blade and a stumble, never a hit.
+- Lessons:
+  - **Dark clothes: never `ink` for a top or bottom.** The ink ramp has 3 steps; drawChar reads T[3] and crashes
+    (`toRGBA` of undefined). Use `namako` (blue-black, 5 steps).
+  - **A narrow street limits the lens**: Kyoto's street is 6 m between house fronts; a follow offset of 6.6 m put the
+    lens inside the opposite houses (two black frames). Keep street lenses between the fronts (and clear of lanterns
+    and eaves) and get distance by looking ALONG the street.
+  - **`truck()` moves sideways**: in a corridor it slid the lens into the wall; use `push` to travel along it.
+  - **The lens line through three people**: in a two-plus-one staging (attacker in front, victim and a third man
+    behind) check that the victim is not on the line from the lens through the attacker (Kira hid behind Asano twice);
+    put the lens on the side that separates them.
+  - **Iso of a big compound in a vertical frame** shows ~20 m of depth at frameH 20; it cannot hold both gates 30 m
+    apart with readable sprites. Frame the group that the line is about (the front gate) and let the next shot carry
+    the rest.
+  - **Whisper heard "barely hurt" as "barely heard"** in 3 of 4 takes: transcribe the takes unhinted and force the
+    clean one (move the others aside, re-pick, move them back).
+  - Mix: the temple bell was 5 dB louder than any other music (failed "loudest music"); -6 dB fixed it.
+- Sound: own synthesis with the Blades instruments (koto + chip double, shakuhachi with meri slides, sho, taiko,
+  bonsho): IN-scale laments for the waiting, a YO-scale court line and ending, a taiko build from the snowy street into
+  the raid, one bell at the grave; snow crunch made of soft grains under 3 kHz, a sword draw as a scrape into a quiet
+  ring, a gate creak kept low and rounded, a night street as formant-shaped murmurs.
 
 ## Water (translucent, since 2026-11-13: `water.ts`; use instead of the old flat blue tiles)
 - `setWater({ y, min, max, col, abs, caust, steps }, t)` every frame (or `setWater(null)`): turns on the absorption in

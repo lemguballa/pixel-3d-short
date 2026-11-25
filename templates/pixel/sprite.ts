@@ -189,7 +189,9 @@ export type Look = {
   /** a backpack (side/back: the pack; front: two straps) */
   pack?: RampName;
   /** what the hands hold with arm "hold" (both hands in front of the chest) */
-  held?: "paper" | "camera" | "sword" | "horn" | "bowl";
+  held?: "paper" | "camera" | "sword" | "horn" | "bowl" | "sake" | "incense";
+  /** Edo samurai: the two sheathed swords (daisho) at the left hip, hilts forward (edge up) */
+  daisho?: boolean;
   /** a short Greek chiton / exomis: the tunic hangs 5 px over the thighs (use bottom "skin" for bare legs) */
   tunic?: boolean;
   /** faded, patched clothes (darker patches on the top and trousers) */
@@ -203,7 +205,7 @@ export type Look = {
   /** a long weapon or tool in the near / right hand, upright beside the body (arm "down" or "hold"), raised with arm
    *  "up", levelled forward with side-view arm "mid" / "point". goedendag = a heavy club with an iron spike (Flemish
    *  militia 1302); pike = a long spear (the shaft runs off the top of the cell); spade = a digging spade (blade down) */
-  weapon?: "goedendag" | "pike" | "spade";
+  weapon?: "goedendag" | "pike" | "spade" | "blade";
   /** kimono: the crossed collar (left over right) in this ramp, with the white under-collar showing at the neck */
   collar?: RampName;
   /** a Buddhist monk's kesa: a band from the left shoulder across to the right hip (front / back), a strap in side view */
@@ -223,6 +225,8 @@ export type Pose = {
   facing: Facing; frame: number; expr?: Expr; blink?: number; mirror?: boolean;
   arm?: "down" | "mid" | "midBoth" | "up" | "point" | "both" | "left" | "hold" | "carry";
   steps?: 4 | 8; run?: boolean; crouch?: number; lean?: number; breath?: number; nod?: number; gaze?: number; sit?: boolean;
+  /** seiza: kneeling, sitting on the heels (the body drops 8 px, a folded lap at the floor) */
+  kneel?: boolean;
 };
 
 export const VILLAGER: Look = { skin: "skin", hair: "hairBr", hairStyle: "short", top: "blue", bottom: "wood", shoes: "ink" };
@@ -252,7 +256,7 @@ const C = SPR_W / 2;
 /** draw one character frame into a 32 x 48 pen (call outline() after, spriteFrame() does both) */
 export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
   const S = RAMPS[L.skin], H = RAMPS[L.hair], T = RAMPS[L.top], B = RAMPS[L.bottom], F = RAMPS[L.shoes], K = RAMPS.ink;
-  const n = P.steps ?? 4, walk = P.frame >= 0 && !P.sit, f = walk ? ((P.frame % n) + n) % n : -1;
+  const n = P.steps ?? 4, walk = P.frame >= 0 && !P.sit && !P.kneel, f = walk ? ((P.frame % n) + n) % n : -1;
   const run = walk && !!P.run, ph = walk ? (2 * Math.PI * f) / n : 0, cs = Math.cos(ph), sn = Math.sin(ph);
   const SWING = run ? 6 : 4, LIFT = run ? 3 : 2;
   const swing = walk ? Math.round(SWING * cs) : 0;                        // near foot ahead (+) / behind (-)
@@ -264,7 +268,8 @@ export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
   const side = P.facing === "side", back = P.facing === "back", three = P.facing === "three";
 
   // ---- legs + shoes (side: two limbs that scissor; front/back: two columns, one lifts on passing frames)
-  if (P.sit) {                                                             // seated: thighs forward, shins down to the floor
+  if (P.kneel) { /* legs folded under: the lap is drawn after the posture shift */ }
+  else if (P.sit) {                                                             // seated: thighs forward, shins down to the floor
     if (side) {
       p.rect(C - 3, pantsTop, 10, 3, B[1]); p.rect(C - 3, pantsTop, 10, 1, B[2]);
       p.rect(C + 4, pantsTop + 3, 3, shoeTop - pantsTop - 3, B[1]); p.rect(C + 4, shoeTop, 5, 3, F[1]);
@@ -301,7 +306,7 @@ export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
     if (side) { for (let y = torsoTop; y < shoeTop - 2; y++) { const w = 3 + Math.min(2, Math.floor((y - torsoTop) / 6)); p.rect(C - 4 - w, y, w + 1, 1, y === torsoTop ? Cp[3] : Cp[1]); } }
     else for (const x of [C - 8, C + 6]) { p.rect(x, torsoTop, 2, shoeTop - 2 - torsoTop, Cp[1]); p.rect(x, torsoTop, 2, 1, Cp[3]); }
   }
-  if (side && !P.sit) {
+  if (side && !P.sit && !P.kneel) {
     if (P.arm === "carry") { p.limb(16, torsoTop + 1, 13, torsoTop + torsoLen - 2, 2, T[1]); p.rect(12, torsoTop + torsoLen - 1, 2, 2, S[2]); }   // far hand back under the rider's knee
     else { p.limb(16, torsoTop + 1, 16 - armSwing, torsoTop + torsoLen - 2 - handUp, 2, T[1]); p.rect(16 - armSwing, torsoTop + torsoLen - 1 - handUp, 2, 2, S[2]); }
   }
@@ -319,7 +324,7 @@ export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
     }
     if (!side) p.set(C - tHalf, y, T[3]); // top-left light
   }
-  if (L.dress) for (let y = pantsTop + bob; y < shoeTop - 2; y++) {
+  if (L.dress && !P.kneel) for (let y = pantsTop + bob; y < shoeTop - 2; y++) {
     const half = tHalf + Math.min(2, Math.floor((y - pantsTop) / 3));
     for (let o = 0; o < half; o++) p.sym(o, y, o === half - 1 ? T[1] : T[2]);
   }
@@ -339,12 +344,18 @@ export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
   if (L.collar && !back) {                                                    // kimono collar: left panel over right, white under-collar
     const Co = RAMPS[L.collar], W0 = RAMPS.white;
     if (side) { p.line(C + 2, torsoTop, C - 1, torsoTop + 6, Co[3]); p.set(C + 3, torsoTop, W0[2]); }
-    else for (let k = 0; k < 6; k++) { p.set(C + 1 - k, torsoTop + k, Co[3]); p.set(C - 2 + k, torsoTop + k, Co[3]); if (k < 2) { p.set(C - 1, torsoTop + k, W0[2]); p.set(C, torsoTop + k, W0[2]); } }
+    else for (let k = 0; k < 5; k++) { p.set(C - 4 + k, torsoTop + k, Co[3]); p.set(C + 3 - k, torsoTop + k, Co[3]); if (k < 3) for (let x = C - 3 + k; x <= C + 2 - k; x++) p.set(x, torsoTop + k, k === 0 ? S[2] : W0[2]); }   // a V: the collar crosses at the chest
   }
   if (L.kesa) {                                                              // the monk's kesa band
     const Ks = RAMPS[L.kesa];
     if (side) p.rect(C - 1, torsoTop, 2, pantsTop + bob - torsoTop + 2, Ks[2]);
     else for (let y = torsoTop; y < pantsTop + bob + 3; y++) { const x = Math.round(C + 4 - ((y - torsoTop) * 9) / (pantsTop + bob + 3 - torsoTop)) + (back ? 0 : 0); const xx = back ? 2 * C - 1 - x : x; p.set(xx, y, Ks[3]); p.set(xx - 1, y, Ks[2]); p.set(xx + 1, y, Ks[2]); }
+  }
+  if (L.daisho) {                                                           // two sheathed swords at the left hip, hilts forward
+    const Kd = RAMPS.ink, y = pantsTop + bob - 2;
+    if (side) { p.line(C - 9, y + 4, C + 5, y - 1, Kd[2]); p.line(C - 6, y + 4, C + 3, y + 1, Kd[1]); p.set(C + 1, y, RAMPS.ochre[2]); }
+    else if (back) { p.rect(C - tHalf - 2, y + 1, 3, 1, Kd[2]); }
+    else { p.line(C + 2, y + 1, C + 7, y - 2, Kd[2]); p.line(C + 3, y + 2, C + 7, y, Kd[1]); }
   }
   if (!back && !side) p.sym(0, torsoTop, S[2]); // neck
 
@@ -357,6 +368,7 @@ export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
     if (held === "paper") { if (side) { p.rect(hx - 1, hy - 5, 2, 6, W[3]); p.set(hx, hy - 3, W[1]); } else { p.rect(hx - 4, hy - 5, 8, 6, W[3]); p.hline(hx - 3, hx + 2, hy - 3, W[1]); p.hline(hx - 3, hx + 1, hy - 1, W[1]); } }
     if (held === "camera") { if (side) { p.rect(hx - 1, hy - 3, 3, 4, K2[2]); p.set(hx + 2, hy - 2, RAMPS.grey[3]); } else { p.rect(hx - 3, hy - 3, 6, 4, K2[2]); p.rect(hx - 1, hy - 2, 2, 2, RAMPS.grey[3]); p.set(hx - 3, hy - 4, RAMPS.grey[4]); } }
     if (held === "bowl") { const Bw = RAMPS.dwood; if (side) { p.rect(hx - 2, hy - 3, 6, 3, Bw[3]); p.hline(hx - 3, hx + 4, hy - 4, Bw[4]); } else { p.rect(hx - 5, hy - 3, 10, 3, Bw[3]); p.hline(hx - 6, hx + 5, hy - 4, Bw[4]); p.hline(hx - 4, hx + 3, hy - 1, Bw[2]); } }
+    if (held === "incense") { const Wd = RAMPS.wood; for (let k = 0; k < 3; k++) { p.rect(hx - 1 + k, hy - 7, 1, 7, Wd[3 - (k % 2)]); p.set(hx - 1 + k, hy - 8, RAMPS.fire[3]); } }
     if (held === "sword") { const a = side ? hx - 3 : hx - 9, b = side ? hx + 10 : hx + 8; p.hline(a, b, hy - 1, K2[2]); p.hline(a, b, hy, RAMPS.dwood[2]); p.set(side ? hx + 1 : hx - 3, hy - 2, RAMPS.ochre[3]); p.set(side ? hx + 1 : hx - 3, hy + 1, RAMPS.ochre[3]); }
   } else if (side && P.arm === "carry") {                                    // hands back at the hips, holding the rider's legs
     p.limb(15, torsoTop + 1, 12, torsoTop + torsoLen - 3, 2, T[2]); p.rect(11, torsoTop + torsoLen - 2, 2, 2, S[3]);
@@ -384,7 +396,15 @@ export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
     const level = side && (P.arm === "mid" || P.arm === "point" || P.arm === "midBoth");
     const hx = side ? (level ? 23 : 15 + armSwing) : back ? C - tHalf - 3 : C + tHalf + 2;   // front / back: just outside the head's width
     const hy = up ? torsoTop - 6 : level ? torsoTop + 1 : torsoTop + torsoLen - 1;
-    if (level) {                                                      // levelled forward (side view)
+    if (L.weapon === "blade") {                                      // a drawn short sword (wakizashi / katana): steel, a dark grip
+      const St = RAMPS.steel;
+      if (up) {
+        if (side) { p.line(hx - 1, hy - 1, hx - 6, Math.max(0, hy - 12), St[3]); p.set(hx - 6, Math.max(0, hy - 12), St[4]); p.rect(hx, hy - 1, 1, 2, K[1]); }
+        else { p.rect(hx, Math.max(0, hy - 12), 1, 11, St[3]); p.set(hx, Math.max(0, hy - 12), St[4]); p.set(hx + 1, hy - 6, St[2]); p.rect(hx, hy - 1, 1, 2, K[1]); }
+      } else if (level) { p.hline(hx + 1, SPR_W - 2, hy, St[3]); p.set(SPR_W - 2, hy, St[4]); p.hline(hx - 2, hx, hy, K[1]); p.set(hx + 1, hy - 1, RAMPS.ochre[2]); }
+      else if (side) { p.line(hx + 1, hy + 1, hx + 6, hy + 10, St[3]); p.set(hx + 6, hy + 10, St[4]); }
+      else { p.rect(hx, hy + 1, 1, 10, St[3]); p.set(hx, hy + 10, St[4]); }
+    } else if (level) {                                                      // levelled forward (side view)
       p.hline(hx - 8, SPR_W - 2, hy, Wd[3]);
       if (L.weapon === "pike") { p.set(SPR_W - 2, hy, Gr[4]); p.set(SPR_W - 3, hy, Gr[3]); }
       if (L.weapon === "goedendag") { p.rect(SPR_W - 6, hy - 1, 4, 3, Wd[2]); p.hline(SPR_W - 2, SPR_W - 1, hy, Gr[4]); }
@@ -516,6 +536,17 @@ export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
       p.rect(C - 6, mY + 1, 2, 2, RAMPS[L.skin][3]); p.rect(C + 4, mY + 1, 2, 2, RAMPS[L.skin][3]);
     }
   }
+  // ---- a sake bottle (tokkuri): at the mouth with arm "hold" (drinking), else hanging from the near hand
+  if (L.held === "sake" && !back) {
+    const Cr = RAMPS.cream, Tt = RAMPS[L.top];
+    if (P.arm === "hold") {
+      if (side) { p.limb(16, torsoTop + 2, C + 5, mY + 1, 2, Tt[2]); p.line(C + 5, mY, C + 9, mY - 4, Cr[3]); p.line(C + 6, mY, C + 10, mY - 4, Cr[2]); p.rect(C + 4, mY, 2, 2, RAMPS[L.skin][3]); }
+      else { p.rect(C - 2, mY - 5, 3, 6, Cr[3]); p.set(C - 2, mY - 5, Cr[4]); p.rect(C + 1, mY - 4, 1, 5, Cr[2]); p.rect(C - 2, mY + 1, 3, 2, RAMPS[L.skin][3]); p.rect(C + 3, mY + 2, 2, torsoTop - mY + 2, Tt[2]); }
+    } else if (P.arm !== "up" && !P.sit) {
+      const hx = side ? 15 + armSwing : C + tHalf, hy = torsoTop + torsoLen;
+      p.rect(hx, hy, 3, 5, Cr[3]); p.set(hx, hy, Cr[4]); p.set(hx + 2, hy + 4, Cr[2]); p.rect(hx, hy - 1, 2, 2, S[3]);
+    } else if (P.sit) { p.rect(side ? 19 : C + tHalf - 1, torsoTop + torsoLen - 5, 3, 5, Cr[3]); }
+  }
   // ---- hats
   if (L.hat) {
     const R = RAMPS[L.hat.ramp], band = L.hat.band ? RAMPS[L.hat.band][2] : null;
@@ -630,13 +661,20 @@ export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
   const crouch = Math.round(P.crouch ?? 0), lean = Math.round(P.lean ?? 0) + (run && side ? 1 : 0);
   if (crouch > 0 || lean) p.shift(0, hip, side || three ? lean : 0, Math.max(0, crouch)); // the legs take the drop
   if (crouch < 0) { p.shift(0, hip, 0, -1); p.copyRow(hip, hip - 1); }        // stretch: legs 1 px longer
+  if (P.kneel) {                                                                // seiza: the body sinks 8 px onto a folded lap
+    p.shift(0, hip, 0, 8);
+    const ly = hip + 8;
+    if (side) { p.rect(C - 5, ly, 12, 3, B[2]); p.rect(C - 5, ly, 12, 1, B[3]); p.rect(C - 7, ly + 1, 3, 2, F[1]); }
+    else if (back) { p.rect(C - 6, ly, 12, 3, B[2]); p.rect(C - 5, ly + 2, 4, 2, F[1]); p.rect(C + 1, ly + 2, 4, 2, F[1]); }
+    else { p.rect(C - 7, ly, 14, 3, B[2]); p.hline(C - 7, C + 6, ly, B[3]); p.hline(C - 7, C + 6, ly + 2, B[1]); p.set(C - 1, ly + 1, B[1]); }
+  }
 };
 
 /** a finished character frame (outlined, mirrored if asked) as a cached texture */
 export const charFrame = (key: string, L: Look, P: Pose) =>
   spriteTex(`char|${key}|${P.facing}|${P.frame}|${P.expr ?? "n"}|${(P.blink ?? 0) > 0.5 ? 1 : 0}|${P.mirror ? 1 : 0}|${P.arm ?? "d"}|` +
     `${P.steps ?? 4}|${P.run ? 1 : 0}|${Math.round(P.crouch ?? 0)}|${Math.round(P.lean ?? 0)}|${P.breath ? 1 : 0}|${P.nod ? 1 : 0}|` +
-    `${Math.round(P.gaze ?? 0)}|${P.sit ? 1 : 0}`, SPR_W, SPR_H, (p) => {
+    `${Math.round(P.gaze ?? 0)}|${P.sit ? 1 : 0}|${P.kneel ? 1 : 0}`, SPR_W, SPR_H, (p) => {
     drawChar(p, L, P);
     p.outline("ink");
     if (P.mirror) p.flipX();

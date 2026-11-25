@@ -90,6 +90,10 @@ const RAW = {
   basalt:  ["#121116", "#1e1c22", "#2c2930", "#3e3a42", "#57525a"],
   feather: ["#6e6a78", "#a09aa6", "#cfc8c4", "#ece4d8", "#fdf8ee"],
   wax:     ["#5c3a14", "#94621e", "#c89236", "#e8bc58", "#fbe08e"],
+  // Edo Japan (The 47 Ronin): cherry blossom (pale pink, never red), namako wall tiles (blue-black), old pine needles.
+  sakura:  ["#6e4a58", "#a2727e", "#cfa2aa", "#ecccd0", "#fbecee"],
+  namako:  ["#121520", "#1e2230", "#2e3444", "#444c5e", "#646e80"],
+  kmatsu:  ["#0e1a16", "#16291f", "#20392a", "#2e4a33", "#466040"],
 } as const satisfies Record<string, Ramp>;
 
 export type RampName = keyof typeof RAW;

@@ -257,7 +257,7 @@ export class Weather {
 }
 
 // ---------------------------------------------------------------- particles
-export type ParticleKind = "rain" | "drizzle" | "snow" | "dust" | "fireflies" | "embers" | "ash" | "leaves" | "momiji" | "needles" | "pollen";
+export type ParticleKind = "rain" | "drizzle" | "snow" | "dust" | "fireflies" | "embers" | "ash" | "leaves" | "momiji" | "needles" | "pollen" | "sakura";
 type PDef = { n: number; px: [number, number]; vel: [number, number, number]; sway: number; box: [number, number, number]; col: [number, number, number]; tex: (p: PixelPen, s: number) => void; streak?: boolean; spin?: boolean; blink?: boolean; vars: number };
 const C = RAMPS;
 const P: Record<ParticleKind, PDef> = {
@@ -271,6 +271,7 @@ const P: Record<ParticleKind, PDef> = {
   leaves: { n: 160, px: [3, 3], vel: [0.6, -0.7, 0.2], sway: 0.6, box: [16, 10, 22], col: [1, 1, 1], spin: true, vars: 3, tex: (p, s) => { const R = [C.ochre, C.red, C.green][s]; p.set(1, 0, R[3]); p.set(0, 1, R[2]); p.set(1, 1, R[3]); p.set(2, 1, R[2]); p.set(1, 2, R[1]); } },
   momiji: { n: 160, px: [3, 3], vel: [0.6, -0.7, 0.2], sway: 0.6, box: [16, 10, 22], col: [1, 1, 1], spin: true, vars: 3, tex: (p, s) => { const R = [C.momiji, C.ochre, C.mustard][s]; p.set(1, 0, R[3]); p.set(0, 1, R[2]); p.set(1, 1, R[3]); p.set(2, 1, R[2]); p.set(1, 2, R[1]); } },   // autumn gold only (no red: Masamune vs. Muramasa)
   needles: { n: 90, px: [3, 1], vel: [0.4, -0.8, 0.1], sway: 0.4, box: [16, 10, 22], col: [1, 1, 1], spin: true, vars: 2, tex: (p, s) => { for (let x = 0; x < 3; x++) p.set(x, 0, s ? C.wood[3] : C.ochre[2]); } },
+  sakura: { n: 170, px: [3, 2], vel: [0.45, -0.45, 0.15], sway: 0.7, box: [16, 10, 22], col: [1.05, 1.02, 1.04], spin: true, vars: 3, tex: (p, s) => { const R = C.sakura; if (s === 2) { p.set(0, 0, R[4]); p.set(1, 0, R[3]); p.set(1, 1, R[2]); } else { p.set(0, 0, R[3]); p.set(1, 0, R[4 - s]); p.set(2, 0, R[3]); p.set(1, 1, R[2]); } } },   // pale pink cherry petals (never red)
   pollen: { n: 160, px: [1, 1], vel: [0.15, 0.03, 0.05], sway: 0.25, box: [12, 5, 16], col: [1.6, 1.55, 1.2], vars: 1, tex: (p) => p.set(0, 0, C.cream[4]) },
 };
 
