@@ -94,6 +94,9 @@ const RAW = {
   sakura:  ["#6e4a58", "#a2727e", "#cfa2aa", "#ecccd0", "#fbecee"],
   namako:  ["#121520", "#1e2230", "#2e3444", "#444c5e", "#646e80"],
   kmatsu:  ["#0e1a16", "#16291f", "#20392a", "#2e4a33", "#466040"],
+  // Abbottabad 2011 (Operation Neptune Spear): grey-white cement render (the compound walls and houses), the countdown amber.
+  concrete: ["#2e2e32", "#4e4c4e", "#77736e", "#a29d94", "#cbc5b8"],
+  amber:   ["#4a2606", "#8a4a0e", "#cc7e18", "#f2a83a", "#ffd88a"],
 } as const satisfies Record<string, Ramp>;
 
 export type RampName = keyof typeof RAW;

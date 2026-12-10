@@ -15,6 +15,7 @@ Stills sheets and the final 1 fps overview of each are in `references/shorts/<na
 | `nobody/` | "Nobody" (72 s) | a myth; pixel-font pop-ups (tags, speech bubbles), actions on their words, a giant sprite, sheep, a cave interior, a Greek score (lyre, aulos) |
 | `icarus/` | "Daedalus and Icarus" (74 s) | a myth + a physics twist + a modern callback; winged flyers, the sun as a subject, the sea; a Greek-coloured score (its `AegeanKit.tsx` also needs `templates/pixel/outback.ts` + `kamakura.ts`) |
 | `ronin/` | "The 47 Ronin" (72 s) | a grave true story whose deaths are never shown; night snow and lanterns; an eight-set world (castle corridor, garden, castle gate, Kyoto street, mansion raid, bridge, temple, road); its `EdoKit.tsx` kit sheet |
+| `neptune/` | "Operation Neptune Spear" (68 s) | a modern raid told from a user brief under the Violence rule (the killing = a cut to black and a radio call); night-vision green post effect (`nvg.ts`), an amber pixel countdown that morphs into text, a radio waveform from the voice, a tabletop scale model of a set; a restrained thriller score (pulse that builds, full silence) |
 
 ## Where each part goes in the Remotion project (`<project>`, e.g. `D:/remotion-shorts`)
 | In the example | Copy to |
@@ -26,5 +27,5 @@ Stills sheets and the final 1 fps overview of each are in `references/shorts/<na
 The Python scripts find `<project>` from their own location (override with `REMOTION_PROJECT`). To re-render, you
 need a voice: copy `<project>/assets/voice/ref_bm_george.wav` (the house narrator) to `voice/ref.wav`, run the voice steps (SKILL.md step 3), then `make_timing.py`, the
 audio script, and `render_short.sh <name> <CompId> src/sandboxes/<name>/index.tsx`. Comp ids: `EmuShort`,
-`YamaguchiShort`, `DancingShort`, `WeinsbergShort` (kit sheet: `WeinsbergKit`), `SpursShort`, `BladesShort`, `IcarusShort` (kit sheet: `AegeanKit`), `RoninShort` (kit sheet: `EdoKit`). The emu folder also has `sheet.py` (stills contact sheet); dancing has
+`YamaguchiShort`, `DancingShort`, `WeinsbergShort` (kit sheet: `WeinsbergKit`), `SpursShort`, `BladesShort`, `IcarusShort` (kit sheet: `AegeanKit`), `RoninShort` (kit sheet: `EdoKit`), `NeptuneShort`. The emu folder also has `sheet.py` (stills contact sheet); dancing has
 `shot_frames.py` (one frame per shot) and `sheet.sh`.

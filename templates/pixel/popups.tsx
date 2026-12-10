@@ -32,6 +32,7 @@ const G: Record<string, string[]> = {
   "·": ["00000", "00000", "00000", "00100", "00000", "00000", "00000"], '"': ["01010", "01010", "00000", "00000", "00000", "00000", "00000"],
   " ": ["00000", "00000", "00000", "00000", "00000", "00000", "00000"],
 };
+export const GLYPHS = G;
 export const textW = (s: string) => s.length * 6 - 1;   // in font pixels (5 + 1 gap)
 
 export type PopSpec = {

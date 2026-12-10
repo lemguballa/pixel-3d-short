@@ -3,6 +3,7 @@ Timeline from src/videos/salty/timing.ts (frames, 30 fps). Writes mix.wav, stem_
 (music + SFX, no voice, through the same limiter) and cues.md. Mix targets: SKILL.md step 8 (check with mix_check)."""
 import json, os, re, sys
 import numpy as np
+from scipy.signal import fftconvolve
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dsp import SR, ns, tt, dbg, rng, lp, hp, bp, colored, smooth_noise, fades, place, pan, widen, integrated, momentary, true_peak, read_wav, write_wav
 
@@ -129,8 +130,8 @@ def speech_env():
         a, z = ns(x["s"] + VO), ns(x["e"] + VO)
         e[max(0, a):min(N, z)] = 1
     k = ns(0.12)                                                         # close word gaps, then smooth (attack/release)
-    e = np.convolve(e, np.ones(k) / k, "same") > 0.01
-    return np.clip(np.convolve(e.astype(float), np.hanning(ns(0.25)) / np.hanning(ns(0.25)).sum(), "same"), 0, 1)
+    e = fftconvolve(e, np.ones(k) / k, "same") > 0.01            # fft: np.convolve can take minutes on a full short
+    return np.clip(fftconvolve(e.astype(float), np.hanning(ns(0.25)) / np.hanning(ns(0.25)).sum(), "same"), 0, 1)
 
 
 def limiter(x, ceil_db=-1.5, rel=0.08):

@@ -1071,6 +1071,71 @@ an eight-set world.** Made end to end without questions (auto-approved).
   the raid, one bell at the grave; snow crunch made of soft grains under 3 kHz, a sword draw as a scrape into a quiet
   ring, a gate creak kept low and rounded, a night street as formant-shaped murmurs.
 
+## Eleventh full-length short: "Operation Neptune Spear" (Abbottabad 2011, from a user brief, 68 s, 2026-12-04)
+Source in this repo: `examples/neptune/`. Installed: code `D:/remotion-shorts/src/videos/neptune/` (NeptuneShort, entry
+`src/sandboxes/neptune/index.tsx`), project `D:/remotion-shorts/projects/neptune-short/` (SCRIPT.md, ASSETS.md, voice/,
+make_timing.py, make_radio.py, shot_frames.py, sheet.py, mixcheck.sh, audio/neptune_audio.py, NOTES.md). **The model
+for a short made from a user's brief, a modern military story, night vision, and on-screen text the brief asks for.**
+- The brief set the script, the shot list and the tone (a restrained documentary thriller: no victory lap, no gore, no
+  celebratory music, no game-style effects). Asked the user three things before production: the on-screen text
+  (hybrid: an amber pixel countdown + a few tags; captions added later with **short-captions**, so the master stays
+  clean and the tags sit at y 330-760), the disputed account (a pinned comment, its text in NOTES.md), and the pace
+  (the brief's slow read, 2.16 w/s, kept). The brief's text overrides the house rule "no labels".
+- New kit `templates/pixel/abbottabad.ts`: `compoundWall`, `wallGate` (with `open = true` an empty passage), `wire`
+  (fine), `mainHouse` + `HOUSE` (third floor set back, privacy wall, `THIRD` window), `guestHouse`, `trashPit`,
+  `townHouse`, `pole`, the stealth helicopter `stealthHawk` + `hawkRotor` + `hawkTail`, `stairFlight`, `drive`,
+  `dufflebag`, `deskModern`, `chairModern`, `confTable`, `screenWall`, `mapRelief` + `MAPREL`, `carrier` (scale 8),
+  `ridge` + `RIDGE_H`. New post effect `templates/pixel/nvg.ts` (`NightVisionEffect`: green phosphor grade with
+  `amount`, `gain`, `lift`; add it after the grade). Sprite: hat `nvg` (helmet, goggles down), Look `vest`, held
+  `carbine`; ramps `concrete`, `amber`; `popups.tsx` exports `GLYPHS` (the 5x7 font) for big text.
+- Deaths under the Violence rule: gunfire = muzzle light flickering off walls seen from behind the team plus dull far
+  "thups"; the killing = a cut to black, ~2 s of TOTAL silence (music and SFX gated to digital zero) and the radio
+  call over an amber waveform built from the voice (`make_radio.py` -> `radio.ts`); "with his body" = a helicopter
+  lifting away; the burial = an empty grey sea. Real people are never drawn recognisably (a blank silhouette card,
+  a figure from behind, generic helmeted figures).
+- Lessons:
+  - **One huge ground plane crosses other sets.** The sea (6000 m at x 3200, y 0) reached through the sets at x 800,
+    1300 and 1700 and z-fought every floor at y 0: the video flickered between the two floors while every still looked
+    right (a still renders one frame). Size a set's ground to the set or toggle its `visible` per shot; check that no
+    plane spans into another set's x range. short_qa's POPS list found it (40+ spikes in three shots -> 5 planned).
+  - **The flicker was not the shadows**: turning shadows off changed nothing; tile two consecutive frames of the
+    floor (crop + `tile`) and look at which pattern alternates before guessing.
+  - **VoxelGrid geometry is centred on the grid in x and z** (base at y 0): an interior built along +z sits half its
+    depth off unless placed at `depth * VOX / 2`.
+  - **Text morphs: pad both strings to the same length** and centre them ("  9:00  " -> "10 YEARS"); BigText draws
+    the `from` string while `k` is 0, so passing `from` before the morph showed "9:0".
+  - **Figures that have not started their run still stand in frame**: `if (!w.started) continue;` for staggered
+    teams (they stood still near the lens for the first frames).
+  - **Night vision**: keep NV gain ~1.25 with lit ~0.8 and a near-black sky, or the frame turns into green fog.
+  - **mix_check with a late voice** (voice at 0.8 s): `mixcheck.sh` copies the stems and writes a shifted words.json
+    (without it p5 failed by 6 LU on moments that were really pauses). `speech_env` must use `fftconvolve`:
+    `np.convolve` with a 0.25 s window over a 68 s track took 5.5 min (the starter's `short_audio.py` is fixed).
+  - **Vehicles: derive the yaw from the path** (`Math.atan2(vx, vz)` with the nose on +z), never type an angle: three
+    hand-set yaws flew the helicopters sideways and backwards (user review).
+  - **Rotors strobe**: a 4-blade rotor turning ~0.7 rad a frame jumps every frame and its blade shadows flicker over
+    the body ("the gear flickers"). At full spin hide the blades behind a translucent blur disc; show them only when
+    slow (spin-up, wind-down).
+  - **Doors are drawn shut**: a team that goes "into the house" needs an open (dark) doorway, a lens no more than
+    ~35 deg off square to the wall (an oblique billboard cuts through the jambs), and each figure hidden just inside
+    the recess.
+  - **Stairs: follow the real steps** (a height function per flight and landing), never one linear ramp: the climber
+    sank into the second flight.
+  - **A second voice inside the narration** (the radio call, user request): splice it into voice.wav rather than the
+    SFX (it is dialogue: it belongs in the delivered voice file). `voice/radio/radio_splice.py` cuts the narrator's
+    take where the line should stop (find the real word end by energy: Whisper butts words together), inserts the
+    silence and the processed clip, shifts the later words, and keeps the line's word count so make_timing.py still
+    splits it. Other voices come from Kokoro directly (American: am_onyx, am_michael, am_adam, am_eric). A radio
+    chain: band 300-3300 Hz, +4 dB at 1.9 kHz, tanh drive ~2.2 (3.2 smeared "Geronimo" for unhinted Whisper),
+    carrier hiss while keyed, a key click + squelch burst, a squelch tail. Check it with unhinted Whisper.
+  - shots.json: write no `"flash": []` (short_qa unpacks it as a pair and crashes); list planned events under
+    `"planned": [[a, b], ...]` (black, flashes, impacts, text pops).
+- Sound: own synthesis. Rotors as blade-pass thumps (an impulse train at ~4.6/s convolved with a low thud, plus
+  turbine noise; a rate curve spins them up or down), soft clock ticks under the countdown, May-night crickets kept
+  under 3.4 kHz, the crash as a deep thud with low metal modes under the word, suppressed shots as dull low thups,
+  radio squelch + band-limited hiss, the far explosion as a long low rumble, surf as slow swells. Music: D aeolian,
+  a felt piano on the hunt's beats over a dark pad, a sub pulse from the ridge that speeds up (1.0 -> 0.5 s) and
+  grows +7 dB into the stairs with muted bass eighths, cut dead at black; a held unresolved D-A-F-E chord at sea.
+
 ## Water (translucent, since 2026-11-13: `water.ts`; use instead of the old flat blue tiles)
 - `setWater({ y, min, max, col, abs, caust, steps }, t)` every frame (or `setWater(null)`): turns on the absorption in
   EVERY twoTone material and sprite: colour * T + col * (1 - T), T = exp(-abs * L), L = the length of the view ray
