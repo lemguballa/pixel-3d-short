@@ -1,0 +1,90 @@
+{
+ "ref": "ref.wav",
+ "tempo": 1.0,
+ "lines": [
+  {
+   "text": "In Japan, if a girl asks for your button, she's not fixing your uniform. She's telling you she likes you.",
+   "exag": 0.55,
+   "cfg": 0.32,
+   "gap": 0.45,
+   "tempo": 0.96
+  },
+  {
+   "text": "It happens on graduation day. The last day she might ever see him.",
+   "exag": 0.45,
+   "cfg": 0.3,
+   "gap": 0.5,
+   "tempo": 0.93
+  },
+  {
+   "text": "And it has to be the second button. Not the first. Not the third.",
+   "exag": 0.55,
+   "cfg": 0.32,
+   "gap": 0.4,
+   "tempo": 0.93
+  },
+  {
+   "text": "Ask why, and most people say the same thing: it's the one closest to his heart.",
+   "exag": 0.4,
+   "cfg": 0.28,
+   "gap": 0.65,
+   "tempo": 0.92
+  },
+  {
+   "text": "Some say every button has a meaning. The first is yourself. The second is the person who matters most.",
+   "exag": 0.45,
+   "cfg": 0.3,
+   "gap": 0.5,
+   "tempo": 0.98
+  },
+  {
+   "text": "Popular boys get asked a lot. One was seen leaving school with no buttons left.",
+   "exag": 0.6,
+   "cfg": 0.32,
+   "gap": 0.9,
+   "tempo": 0.95
+  },
+  {
+   "text": "But there's another story, and it isn't cute.",
+   "exag": 0.3,
+   "cfg": 0.24,
+   "gap": 1.0,
+   "tempo": 0.94
+  },
+  {
+   "text": "They say it began in the war, when young men gave that button to someone they loved, in case they never came back.",
+   "exag": 0.35,
+   "cfg": 0.24,
+   "gap": 1.0,
+   "tempo": 0.86
+  },
+  {
+   "text": "In nineteen sixty, a film showed that goodbye. A young pilot tears off his button, gives it to her, and leaves.",
+   "exag": 0.38,
+   "cfg": 0.25,
+   "gap": 0.85,
+   "tempo": 0.92
+  },
+  {
+   "text": "Nobody knows for sure which story is true. And as schools switch to blazers, the custom is fading.",
+   "exag": 0.4,
+   "cfg": 0.3,
+   "gap": 0.75,
+   "tempo": 0.97
+  },
+  {
+   "text": "But every spring, some girl still takes a deep breath, and asks a boy for one small button.",
+   "exag": 0.45,
+   "cfg": 0.27,
+   "gap": 0.8,
+   "tempo": 0.91
+  },
+  {
+   "text": "And he knows exactly what she's asking for.",
+   "exag": 0.4,
+   "cfg": 0.24,
+   "gap": 0,
+   "tempo": 0.87
+  }
+ ]
+}

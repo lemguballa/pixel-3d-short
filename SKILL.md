@@ -290,7 +290,7 @@ set with small voxel props in our palette, instanced:
 When a short needs things no kit has (Onoda: jungle plants, a 1940s Japanese soldier, a 1970s backpacker, a small
 plane, leaflets), research them and build our own voxel / sprite versions. The existing kits are the style reference.
 1. **Inventory.** From the SCRIPT.md picture column list every needed asset. Check, in order: the kits in
-   `templates/pixel/` (desert, japan, outback, strasbourg, siberia, interior, tropics, swabia, flanders, kamakura, aegean, edo, scatter, weather), the converted library
+   `templates/pixel/` (desert, japan, outback, strasbourg, siberia, interior, tropics, swabia, flanders, kamakura, aegean, edo, abbottabad, school, scatter, weather), the converted library
    (`public/pixel/vox/index.json`, 309 models), the sprite Look options (`sprite.ts`). Reuse or extend first.
 2. **Research the real thing** (WebSearch; photos, museum pages, specs; the time and place of the story) and write
    `projects/<name>-short/ASSETS.md`: per asset its true size, materials and colours (mapped to our ramps), and the
@@ -1135,6 +1135,37 @@ for a short made from a user's brief, a modern military story, night vision, and
   radio squelch + band-limited hiss, the far explosion as a long low rumble, surf as slow swells. Music: D aeolian,
   a felt piano on the hunt's beats over a dark pad, a sub pulse from the ridge that speeds up (1.0 -> 0.5 s) and
   grows +7 dB into the stairs with muted bass eighths, cut dead at black; a held unresolved D-A-F-E chord at sea.
+
+## Twelfth full-length short: "The Second Button" (Japan, graduation day, from a user brief, 76 s, 2026-12-11)
+Source in this repo: `examples/button/`. Installed: code `D:/remotion-shorts/src/videos/button/` (ButtonShort, ButtonCover, entry
+`src/sandboxes/button/index.tsx`), project `D:/remotion-shorts/projects/button-short/`. **The model for a gentle, everyday story,
+a small OBJECT as the main character, and a cover image made from the scene.**
+- New kit `templates/pixel/school.ts`: fine close-up models (`bust` with `BUST.BTN` / `bustFront` for placing things on the
+  jacket, `button`, `hand("point" | "pinch" | "palm")`, `diplomaTube`, `hangJacket`), the school (`gatePillar`, `schoolWall`,
+  `gateSlide`, `schoolBuilding`, `porch`, `classroom`, `schoolDesk`, `schoolChair`, `clothesRail`), a 1940s platform (`platform`,
+  `shelter`, `nameBoard`, `platLamp`, `oldCarriage`), a small cinema (`cinemaHall`, `seatRow`). Sprite: Look `gakuran`
+  (full / no2 / open), `sailor`, `blazer`, `skirt`, `blush`, `clip`, `corsage`; hair `bob`, `ponytail`; expression `puzzled`.
+- Fine models: 6 mm voxels for cloth and hands, 2.2 mm for the button, lens 0.35-1.0 m away, fov 30, cInf 12-13, near 0.02,
+  shadow radius 0.8 and normalBias 0.002. Hands are groups pivoted at the FINGERTIP, so a touch is one position.
+- The hero object stays the brightest thing: its own material per button, colour scalar 0.3 (dull) to ~1.5 (hero).
+- Lessons:
+  - **No colour blotches on fine models.** Clustered noise that reads as texture at 10 m reads as glitched squares at 0.5 m.
+  - **A standing side-view sprite is a keyhole as a silhouette** (one leg, round head). Use the three-quarter drawing and two
+    tones for shadow figures; a white object needs a mid-grey sky behind it.
+  - **Looking down at hands: the ground must be in shade.** A shadow-only box (`colorWrite: false, depthWrite: false,
+    castShadow: true`) between the hands and the ground does it.
+  - **An open palm seen from the side is a slab**: raise the lens ~40 deg.
+  - **Check the first frames of every push inside a room**: the lens started behind the screen wall and the shot opened black.
+  - **"Never came back" needs the train gone.** Work out where the last carriage's tail is at the end of the shot (the shot was
+    2.4 s: start it already rolling). A slow realistic start reads as a parked train.
+  - **A camera-facing glow near a surface is sliced by it** along a hard diagonal (two renders missed it: brighten a frame to
+    see it). Set `depthTest = false` on glow sprites and draw anything that must stay clean after them.
+  - shot_frames.py reads SHOTS out of the .tsx: one list, no copy to keep in step.
+  - A whole-frame flicker measure flags gliding shots with rows of windows (20 %): look at three consecutive frames first.
+  - Chatterbox at cfg 0.24-0.32 read this script at 2.78 w/s; tempo 0.86-0.98 per line brought it to 2.59.
+- Sound: own synthesis. G major, 100 bpm, piano motif over off-beat plucks (G, D/F#, Em7, C), a quick pluck run for the rush,
+  one low note at "another story" and single notes after it, the theme back at "every spring", an open Dsus4 at the end so the
+  loop falls back to G. Thread snap = fibre ticks + a low pluck; a wordless crowd = voiced syllables through formants.
 
 ## Water (translucent, since 2026-11-13: `water.ts`; use instead of the old flat blue tiles)
 - `setWater({ y, min, max, col, abs, caust, steps }, t)` every frame (or `setWater(null)`): turns on the absorption in

@@ -166,7 +166,7 @@ export const sheetFrames = (sheet: THREE.Texture, cols: number, rows: number) =>
 /** "three" = three-quarter front: the in-between of front and side (turns, orbiting cameras); like "side" it faces
  *  screen right unless mirrored */
 export type Facing = "front" | "three" | "side" | "back";
-export type Expr = "neutral" | "happy" | "talk" | "shock" | "sad" | "angry" | "smug" | "yawn";
+export type Expr = "neutral" | "happy" | "talk" | "shock" | "sad" | "angry" | "smug" | "yawn" | "puzzled";
 /** crown: a gold circlet with three points (ramp ochre / mustard, band = the jewel); nasal: the 11th-12th c. conical
  *  helmet with a nose guard (ramp grey / stone); veil: a married woman's head cloth (11th-13th c.) over the hair,
  *  falling past the cheeks onto the shoulders (ramp cream / plaster / white; warm, low contrast: the old "hood" reads
@@ -175,7 +175,7 @@ export type Expr = "neutral" | "happy" | "talk" | "shock" | "sad" | "angry" | "s
  *  no face shows: use it for knights in action, a mail coif = hood "grey" when the face must act) */
 export type Hat = { kind: "cap" | "tophat" | "helmet" | "hood" | "bonnet" | "slouch" | "fieldcap" | "crown" | "nasal" | "veil" | "kettle" | "greathelm" | "eboshi" | "hachimaki" | "kasa" | "pilos" | "nvg"; ramp: RampName; band?: RampName };
 export type Look = {
-  skin: RampName; hair: RampName; hairStyle: "short" | "long" | "bun" | "spiky" | "bald" | "topknot";
+  skin: RampName; hair: RampName; hairStyle: "short" | "long" | "bun" | "spiky" | "bald" | "topknot" | "bob" | "ponytail";
   top: RampName; bottom: RampName; shoes: RampName;
   hat?: Hat; beard?: boolean; dress?: boolean; kid?: boolean; belt?: RampName;
   /** white bandages on the character's LEFT side (viewer's right in front view): head wrap, cheek pad, left arm */
@@ -212,6 +212,20 @@ export type Look = {
   collar?: RampName;
   /** a Buddhist monk's kesa: a band from the left shoulder across to the right hip (front / back), a strap in side view */
   kesa?: RampName;
+  /** Japanese school uniforms (The Second Button). gakuran: the black stand-collar jacket with five gold buttons (top:
+   *  "namako"); "no2" = the second button is gone; "open" = all gone, the jacket flaps open over a white shirt.
+   *  sailor: the sailor collar with white stripes, this ramp = the scarf. blazer: lapels, white shirt, this ramp = the tie */
+  gakuran?: "full" | "no2" | "open";
+  sailor?: RampName;
+  blazer?: RampName;
+  /** a knee-length pleated skirt in this ramp over bare legs (bottom: the skin ramp) and dark socks */
+  skirt?: RampName;
+  /** pink cheeks */
+  blush?: boolean;
+  /** a hair clip (front / three) */
+  clip?: RampName;
+  /** the graduation flower pinned on the left chest (viewer's right) */
+  corsage?: boolean;
 };
 /** frame: -1 = idle stand, 0..steps-1 = walk/run cycle (0 = contact, steps/4 = passing); blink 0..1 (> .5 = closed).
  *  Motion fields (driven by motion.ts; SKILL.md "Character motion"). All are whole-pixel changes to the SAME drawing,
@@ -301,6 +315,8 @@ export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
     p.rect(C - 1, pantsTop + bob, 2, 2, B[1]); // crotch
   }
 
+  // ---- school skirt: dark socks on the bare legs (the skirt itself is drawn with the torso)
+  if (L.skirt && !P.kneel) for (let y = shoeTop - 5; y < shoeTop; y++) for (let x = 0; x < SPR_W; x++) { const c0 = p.get(x, y); if (c0 === B[1] || c0 === B[2]) p.set(x, y, RAMPS.namako[c0 === B[1] ? 0 : 1]); }
   // ---- arms behind the torso (side view far arm)
   const armSwing = side && walk ? Math.round((run ? -4 : -3) * cs) : 0, handUp = run ? 4 : 0; // run: bent, pumping arms
   if (L.cape && !back) {                                                    // mantle behind the body
@@ -329,6 +345,14 @@ export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
   if (L.dress && !P.kneel) for (let y = pantsTop + bob; y < shoeTop - 2; y++) {
     const half = tHalf + Math.min(2, Math.floor((y - pantsTop) / 3));
     for (let o = 0; o < half; o++) p.sym(o, y, o === half - 1 ? T[1] : T[2]);
+  }
+  if (L.skirt && !P.kneel) {
+    const Sk = RAMPS[L.skirt], top = pantsTop + bob - 1;
+    if (P.sit) p.rect(side ? C - 4 : C - 6, top, side ? 10 : 12, 4, Sk[2]);
+    else for (let y = top; y < top + 7; y++) {
+      const half = tHalf + Math.min(2, Math.floor((y - top) / 2)), sw = side ? Math.round(swing * 0.2 * ((y - top) / 6)) : 0;
+      for (let o = 0; o < half; o++) for (const x of [C - 1 - o + sw, C + o + sw]) p.set(x, y, y === top + 6 ? Sk[1] : (((x % 3) + 3) % 3 === 0 ? Sk[1] : x < C - 2 ? Sk[3] : Sk[2]));
+    }
   }
   if (L.tunic && !P.sit) for (let y = pantsTop + bob; y < pantsTop + bob + 5; y++) {
     const half = tHalf + (y > pantsTop + bob + 2 ? 1 : 0), sw = side ? Math.round(swing * 0.3) : 0;
@@ -361,6 +385,42 @@ export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
   }
   if (!back && !side) p.sym(0, torsoTop, S[2]); // neck
 
+  // ---- school uniforms (under the arms)
+  if (L.gakuran && !back) {
+    const Gd = RAMPS.mustard, y1 = pantsTop + bob, cx = side ? C + 3 : three ? C + 1 : C - 1;
+    if (L.gakuran === "open") {                                              // no buttons left: a white shirt, the fronts flapping
+      const Wh = RAMPS.white, fl = walk ? (f % 4 < 2 ? 1 : 2) : 1;
+      if (side) { p.rect(C + 1, torsoTop + 1, 3, y1 - torsoTop - 1, Wh[2]); p.rect(C + 3, torsoTop + 4, 1, y1 - torsoTop - 5, Wh[3]); p.rect(C - 4 - fl, y1 - 3, 3, 4, T[2]); }
+      else {
+        for (let y = torsoTop + 1; y < y1; y++) { const w = 2 + (y > torsoTop + 5 ? 1 : 0); p.rect(C - w, y, 2 * w, 1, Wh[3]); p.set(C + w - 1, y, Wh[2]); }
+        p.rect(C - tHalf - fl, y1 - 3, 2 + fl, 4, T[2]); p.rect(C + tHalf - 2, y1 - 3, 2 + fl, 4, T[1]);
+        p.set(C - tHalf - fl, y1, T[3]);
+      }
+    } else {
+      if (!side) p.rect(cx + 1, torsoTop + 2, 1, y1 - torsoTop - 2, T[1]);      // the placket edge
+      for (let k = 0; k < 5; k++) {
+        if (k === 1 && L.gakuran === "no2") continue;
+        p.set(cx, torsoTop + 2 + 2 * k, k === 1 ? Gd[4] : Gd[2]);
+      }
+    }
+  }
+  if (L.sailor) {
+    const Wh = RAMPS.white, Sc = RAMPS[L.sailor];
+    if (back) { p.rect(C - 5, torsoTop, 10, 6, T[1]); p.rect(C - 4, torsoTop + 4, 8, 1, Wh[3]); p.rect(C - 4, torsoTop + 1, 1, 3, Wh[2]); p.rect(C + 3, torsoTop + 1, 1, 3, Wh[2]); }
+    else if (side) { p.rect(C - 4, torsoTop + 1, 4, 5, T[1]); p.rect(C - 4, torsoTop + 4, 3, 1, Wh[3]); p.line(C, torsoTop + 1, C + 2, torsoTop + 4, Wh[3]); p.rect(C + 2, torsoTop + 5, 2, 3, Sc[2]); p.set(C + 2, torsoTop + 5, Sc[3]); }
+    else {
+      const cx = three ? C + 1 : C;
+      for (let k = 0; k < 4; k++) { p.set(cx - 5 + k, torsoTop + 1 + k, Wh[3]); p.set(cx + 4 - k, torsoTop + 1 + k, Wh[3]); }
+      p.rect(cx - 1, torsoTop + 2, 2, 2, S[3]);
+      p.rect(cx - 2, torsoTop + 5, 4, 2, Sc[3]); p.set(cx - 2, torsoTop + 7, Sc[2]); p.set(cx + 1, torsoTop + 7, Sc[2]); p.set(cx - 2, torsoTop + 8, Sc[2]); p.set(cx + 1, torsoTop + 8, Sc[2]);
+    }
+  }
+  if (L.blazer && !back) {
+    const Wh = RAMPS.white, Ti = RAMPS[L.blazer], cx = side ? C + 3 : three ? C + 1 : C;
+    if (side) { p.rect(cx - 1, torsoTop + 1, 2, 4, Wh[3]); p.set(cx, torsoTop + 2, Ti[2]); }
+    else { for (let k = 0; k < 5; k++) p.rect(cx - 3 + Math.floor(k / 2), torsoTop + 1 + k, 6 - 2 * Math.floor(k / 2), 1, Wh[3]); p.rect(cx - 1, torsoTop + 1, 2, 5, Ti[2]); p.set(cx - 1, torsoTop + 8, RAMPS.grey[3]); p.set(cx - 1, torsoTop + 10, RAMPS.grey[3]); }
+  }
+  if (L.corsage && !back && !side) { const Pk = RAMPS.sakura, fx = C + 2; p.rect(fx, torsoTop + 3, 2, 2, Pk[4]); p.set(fx + 1, torsoTop + 4, Pk[2]); p.set(fx, torsoTop + 5, RAMPS.grass[3]); }
   // ---- plate carrier (modern soldier): over the torso, under the arms
   if (L.vest) {
     const Vr = RAMPS[L.vest], y0 = torsoTop + 1, y1 = torsoTop + torsoLen - 2;
@@ -453,23 +513,28 @@ export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
     if (!back) {
       // fringe and sides
       for (const o of [1, 2, 4]) if (!side) p.sym(o, headTop + 4, H[2]);
-      const sideRows = L.hairStyle === "long" ? 14 : 7;
+      const bob2 = L.hairStyle === "bob", sideRows = L.hairStyle === "long" ? 14 : bob2 ? 12 : 7;
       for (let r = 4; r < sideRows; r++) {
         if (side) { for (let x = C - 7; x < C - 1; x++) p.set(x, headTop + r, x === C - 7 ? H[1] : H[2]); }
         else {
-          p.sym(6, headTop + r, H[1]); if (L.hairStyle === "long") p.sym(7, headTop + r, H[1]);
+          p.sym(6, headTop + r, bob2 ? H[2] : H[1]); if (L.hairStyle === "long" || bob2) p.sym(7, headTop + r, H[1]);
           if (three && r < 9) { p.set(C - 6, headTop + r, H[2]); p.set(C - 5, headTop + r, H[2]); }  // more hair on the far side
         }
       }
       if (L.hairStyle === "spiky") for (const o of [0, 2, 4]) { p.sym(o, headTop - 2, H[2]); }
       if (L.hairStyle === "bun") p.ell(side ? C - 6 : C - 0.5, headTop - 2, 2.5, 2, H[2]);
+      if (bob2) for (const o of [0, 3, 5]) if (!side) p.sym(o, headTop + 4, H[2]);       // a full straight fringe
+      if (L.hairStyle === "ponytail") { if (side) { p.rect(C - 9, headTop + 3, 3, 4, H[2]); p.rect(C - 10, headTop + 6, 3, 7, H[1]); } else p.rect(C + 5, headTop - 1, 3, 3, H[2]); }
+      if (L.clip && !side) { const Cl = RAMPS[L.clip]; p.set(three ? C + 4 : C + 4, headTop + 3, Cl[3]); p.set(three ? C + 5 : C + 5, headTop + 3, Cl[3]); p.set(C + 5, headTop + 4, Cl[2]); }
       if (L.hairStyle === "topknot") {                                   // Edo chonmage: shaved pate, the folded knot on top
         for (let r = 0; r < 3; r++) for (let o = 0; o < HEAD_HALF[r] - 1; o++) p.sym(o, headTop + r, r === 0 ? S[3] : S[3]);
         if (side) { p.rect(C - 3, headTop - 1, 6, 2, H[2]); p.set(C + 2, headTop - 1, H[1]); }
         else p.rect(C - 1, headTop - 2, 2, 3, H[2]);
       }
       p.set(C - 3, headTop, H[3]); p.set(C - 2, headTop, H[3]);
-    } else if (L.hairStyle === "long") for (let r = 12; r < 18; r++) for (let o = 0; o < 6; o++) p.sym(o, headTop + r, H[o === 5 ? 1 : 2]);
+    } else if (L.hairStyle === "ponytail") { p.rect(C - 2, headTop + 4, 4, 12, H[1]); p.rect(C - 1, headTop + 4, 1, 11, H[3]); }
+    else if (L.hairStyle === "bob") for (let r = 4; r < 13; r++) { p.sym(6, headTop + r, H[2]); p.sym(7, headTop + r, H[1]); }
+    else if (L.hairStyle === "long") for (let r = 12; r < 18; r++) for (let o = 0; o < 6; o++) p.sym(o, headTop + r, H[o === 5 ? 1 : 2]);
   }
 
   // ---- face
@@ -485,6 +550,8 @@ export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
     }
     if (P.expr === "angry") for (const x of eyes) { p.set(x - 1, eyeY - 2, K[1]); p.set(x, eyeY - 1, K[1]); }
     if (P.expr === "sad") for (const x of eyes) { p.set(x + (x < C ? 1 : -1), eyeY - 2, K[1]); }
+    if (P.expr === "puzzled") { const e0 = eyes[0], e1 = eyes[eyes.length - 1]; if (!side) p.hline(e0 - 1, e0 + 1, eyeY - 1, K[1]); p.hline(e1 - 1, e1 + 1, eyeY - 3, K[1]); }
+    if (L.blush) for (const x of eyes) { const s0 = side ? 0 : x < C + 1 ? -1 : 1; p.set(x + s0, eyeY + 3, "#f08a86"); p.set(x + s0 + (s0 || -1), eyeY + 3, "#f08a86"); }
     const mx = side ? C + 4 : three ? C + 1 : C - 1, mw = side ? 1 : 2;
     switch (P.expr ?? "neutral") {
       case "happy": p.rect(mx - (side ? 0 : 1), mY, mw + (side ? 0 : 2), 1, S[0]); p.rect(mx, mY + 1, mw, 1, S[0]); break;
@@ -492,6 +559,7 @@ export const drawChar = (p: PixelPen, L: Look, P: Pose) => {
       case "shock": p.rect(mx, mY - 1, mw, 3, K[0]); break;
       case "yawn": p.rect(mx - (side ? 0 : 1), mY - 2, mw + (side ? 1 : 2), 4, K[0]); p.rect(mx, mY - 1, mw, 2, RAMPS.red[1]); break;
       case "sad": p.rect(mx, mY, mw, 1, S[0]); p.set(mx - 1, mY + 1, S[0]); if (!side) p.set(mx + mw, mY + 1, S[0]); break;
+      case "puzzled": p.rect(mx + (side ? 0 : 1), mY, mw, 1, S[0]); if (!side) p.set(mx, mY + 1, S[0]); break;
       case "smug": p.rect(mx, mY, mw + 1, 1, S[0]); p.set(mx + mw + 1, mY - 1, S[0]); break;
       default: p.rect(mx, mY, mw, 1, S[1]);
     }
